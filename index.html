@@ -18,10 +18,11 @@
   .brand-logo { width: 40px; height: 40px; border-radius: 8px; flex-shrink: 0; }
   .wrap { max-width: 1140px; margin: 0 auto; padding: 16px; }
   .card { background: var(--card); border: 1px solid var(--soft); border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(15,23,42,.05); }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
-  @media (max-width: 820px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .grid-5, .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
   label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
   input, select, textarea { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff; }
   textarea { min-height: 64px; resize: vertical; }
@@ -192,8 +193,9 @@
     <div class="card" style="background:#f8fafc;">
       <h4 style="margin:0 0 10px;" id="form-title">Borang Tugasan Lapangan (Admin)</h4>
       <input type="hidden" id="task-id">
-      <div class="grid-4" style="margin-bottom:8px;">
+      <div class="grid-5" style="margin-bottom:8px;">
         <div><label>Tarikh *</label><input type="date" id="task-date"></div>
+        <div><label>Masa</label><input type="time" id="task-time"></div>
         <div><label>Kawasan *</label><input type="text" id="task-area" placeholder="Kuala Slim / Slim River"></div>
         <div><label>Jenis Perkhidmatan *</label><input type="text" id="task-service" placeholder="Pendawaian / SPD / Aircond"></div>
         <div><label>Status</label>
@@ -326,8 +328,8 @@
     logoSrc: DEFAULT_LOGO_SRC,
     staff: [{ name: "Ahmad Zairi", mykad: "850101081234", phone: "012-4765978", email: "escodenterprise@gmail.com" }],
     tasks: [
-      { id: "T-1", date: today(), area: "Kuala Slim", service: "SPD & Pendawaian", client: "Kampung Jaya", staff: "Ahmad Zairi", maps: "Kampung Jaya, Kuala Slim", scope: "Pemeriksaan kotak agihan & SPD", status: "Sedang berjalan" },
-      { id: "T-2", date: today(), area: "Slim River", service: "Aircond", client: "Pejabat Tapak", staff: "Ahmad Zairi", maps: "Slim River, Perak", scope: "Servis & cuci unit aircond", status: "Belum mula" }
+      { id: "T-1", date: today(), time: "09:00", area: "Kuala Slim", service: "SPD & Pendawaian", client: "Kampung Jaya", staff: "Ahmad Zairi", maps: "Kampung Jaya, Kuala Slim", scope: "Pemeriksaan kotak agihan & SPD", status: "Sedang berjalan" },
+      { id: "T-2", date: today(), time: "14:30", area: "Slim River", service: "Aircond", client: "Pejabat Tapak", staff: "Ahmad Zairi", maps: "Slim River, Perak", scope: "Servis & cuci unit aircond", status: "Belum mula" }
     ],
     logs: []
   };
@@ -449,7 +451,7 @@
 
   function renderTaskCard(t) {
     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.maps || t.area || t.client)}`;
-    const waText = encodeURIComponent(`*ESCOD ENTERPRISE*\nTarikh: ${t.date}\nKawasan: ${t.area}\nPerkhidmatan: ${t.service}\nPelanggan: ${t.client}\nStaf: ${t.staff || "-"}\nStatus: ${t.status}\nSkop: ${t.scope || "-"}`);
+    const waText = encodeURIComponent(`*ESCOD ENTERPRISE*\nTarikh: ${t.date}\nMasa: ${t.time || "-"}\nKawasan: ${t.area}\nPerkhidmatan: ${t.service}\nPelanggan: ${t.client}\nStaf: ${t.staff || "-"}\nStatus: ${t.status}\nSkop: ${t.scope || "-"}`);
     const badge = t.status === "Selesai" ? "b-done" : t.status === "Sedang berjalan" ? "b-progress" : "b-pending";
     const canOperate = session.role === "admin" || session.role === "staff";
     let statusControls = "";
@@ -464,7 +466,7 @@
       <div class="task-item ${t.status === "Selesai" ? "done" : t.status === "Sedang berjalan" ? "progress" : ""}" data-id="${esc(t.id)}">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <div><strong>${esc(t.client)}</strong> <span class="badge ${badge}">${esc(t.status)}</span></div>
-          <div style="font-size:12px;color:#475569;">${esc(t.date)} &bull; ${esc(t.area || "-")} &bull; <strong>${esc(t.service || "-")}</strong></div>
+          <div style="font-size:12px;color:#475569;">${esc(t.date)}${t.time ? ` &bull; ${esc(t.time)}` : ""} &bull; ${esc(t.area || "-")} &bull; <strong>${esc(t.service || "-")}</strong></div>
         </div>
         <div style="font-size:13px;margin-top:6px;">${esc(t.scope || "-")}</div>
         <div style="font-size:12px;color:#0369a1;margin-top:4px;">Staf: <strong>${esc(t.staff || "-")}</strong></div>
@@ -497,7 +499,7 @@
     $("staff-closed-alert").style.display = state.staffLoginOpen ? "none" : "block";
 
     const fDate = $("filter-date").value, fArea = ($("filter-area").value || "").toLowerCase().trim(), fStatus = $("filter-status").value, q = ($("filter-q").value || "").toLowerCase().trim();
-    const filtered = state.tasks.filter(t => (!fDate || t.date === fDate) && (!fArea || String(t.area || "").toLowerCase().includes(fArea)) && (fStatus === "ALL" || t.status === fStatus) && (!q || [t.client, t.staff, t.area, t.service, t.scope].some(v => String(v || "").toLowerCase().includes(q))));
+    const filtered = state.tasks.filter(t => (!fDate || t.date === fDate) && (!fArea || String(t.area || "").toLowerCase().includes(fArea)) && (fStatus === "ALL" || t.status === fStatus) && (!q || [t.client, t.staff, t.area, t.service, t.scope, t.time].some(v => String(v || "").toLowerCase().includes(q))));
 
     $("st-total").textContent = filtered.length;
     $("st-pending").textContent = filtered.filter(t => t.status === "Belum mula").length;
@@ -546,8 +548,9 @@
         t.status = "Selesai"; addLog(`Staf: ${session.staffName}`, "Status → Selesai", `${t.id} (${t.client})`); save(); render(); toast("Ditanda Selesai.");
       });
     } else if (e.type === "click" && act === "edit" && session.role === "admin") {
-      $("task-id").value = t.id; $("task-date").value = t.date; $("task-area").value = t.area; $("task-service").value = t.service;
-      $("task-status").value = t.status; $("task-client").value = t.client; $("task-staff").value = t.staff;
+      $("task-id").value = t.id; $("task-date").value = t.date; $("task-time").value = t.time || "";
+      $("task-area").value = t.area; $("task-service").value = t.service; $("task-status").value = t.status;
+      $("task-client").value = t.client; $("task-staff").value = t.staff;
       $("task-maps").value = t.maps || ""; $("task-scope").value = t.scope || "";
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (e.type === "click" && act === "del" && session.role === "admin") {
@@ -596,10 +599,10 @@
   $("btn-reset-logo").addEventListener("click", () => { state.logoSrc = DEFAULT_LOGO_SRC; $("logo-url-input").value = DEFAULT_LOGO_SRC; addLog("Admin", "Reset Logo", "Kembali ke New logo 2025.jpg"); save(); applyBrandLogo(); toast("Logo dikembalikan ke asal."); });
 
   $("btn-save-task").addEventListener("click", () => {
-    const date = $("task-date").value, area = $("task-area").value.trim(), service = $("task-service").value.trim(), client = $("task-client").value.trim();
+    const date = $("task-date").value, time = $("task-time").value, area = $("task-area").value.trim(), service = $("task-service").value.trim(), client = $("task-client").value.trim();
     if (!date || !area || !service || !client) return alert("Sila isi Tarikh, Kawasan, Jenis Perkhidmatan, dan Pelanggan.");
     const id = $("task-id").value || ("T-" + Date.now());
-    const rec = { id, date, area, service, status: $("task-status").value, client, staff: $("task-staff").value, maps: $("task-maps").value.trim(), scope: $("task-scope").value.trim() };
+    const rec = { id, date, time, area, service, status: $("task-status").value, client, staff: $("task-staff").value, maps: $("task-maps").value.trim(), scope: $("task-scope").value.trim() };
     const idx = state.tasks.findIndex(x => x.id === id);
     if (idx >= 0) state.tasks[idx] = rec; else state.tasks.unshift(rec);
     if (rec.status === "Selesai") addLog("Admin", "Status → Selesai", `${id} (${client})`);
@@ -609,7 +612,7 @@
     } else { toast("Tugasan disimpan (lokal)."); }
   });
 
-  $("btn-reset-task").addEventListener("click", () => { ["task-id","task-area","task-service","task-client","task-maps","task-scope"].forEach(id => $(id).value = ""); $("task-date").value = today(); $("task-status").value = "Belum mula"; });
+  $("btn-reset-task").addEventListener("click", () => { ["task-id","task-time","task-area","task-service","task-client","task-maps","task-scope"].forEach(id => $(id).value = ""); $("task-date").value = today(); $("task-status").value = "Belum mula"; });
 
   $("btn-add-staff").addEventListener("click", () => {
     const name = $("stf-name").value.trim(), mykad = cleanId($("stf-mykad").value), phone = $("stf-phone").value.trim(), email = $("stf-email").value.trim();
@@ -651,7 +654,7 @@
     const target = $("email-target").value;
     const to = target === "ALL" ? state.staff.map(s => s.email).filter(Boolean).join(",") : target;
     if (!to) return alert("Tiada e-mel staf ditemui.");
-    const body = state.tasks.map(t => `- [${t.status}] ${t.date} | ${t.area} | ${t.service} | ${t.client} (${t.staff || "-"})`).join("\n");
+    const body = state.tasks.map(t => `- [${t.status}] ${t.date} ${t.time || ""} | ${t.area} | ${t.service} | ${t.client} (${t.staff || "-"})`).join("\n");
     window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent($("email-subject").value)}&body=${encodeURIComponent(body)}`;
   });
 
