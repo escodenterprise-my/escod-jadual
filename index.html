@@ -313,7 +313,7 @@
 <script>
 (function () {
   const DB_KEY = "escod_jadual_v2";
-  const DEFAULT_GS_URL = "https://script.google.com/macros/s/AKfycbyj5PyEZ-2xKXDa35dyqg8r8iX01wqJjjEMEijM7SkLwkeawD3ciixA5owncNdtE5Ls/exec";
+  const DEFAULT_GS_URL = "https://script.google.com/macros/s/AKfycbxvjGxz-Kzw7ZlrDtMTGgGjIBlSXbzSp18I1793Sy2DfVg8BmWivQXtskKP9kLwr6gf/exec";
   const DEFAULT_LOGO_SRC = "./New logo 2025.jpg";
   const LOG_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
   const today = () => new Date().toISOString().slice(0, 10);
@@ -333,7 +333,7 @@
     ],
     logs: []
   };
-  if (!state.gsUrl) state.gsUrl = DEFAULT_GS_URL;
+  state.gsUrl = DEFAULT_GS_URL;
 
   let session = { role: null, staffName: "" };
   let adminTokenSession = "";
