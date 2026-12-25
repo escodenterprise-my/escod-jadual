@@ -112,43 +112,49 @@
     </div>
   </section>
 
-  <section class="card">
-    <div class="grid-4">
-      <div class="stat stat-total"><div class="stat-l">JUMLAH TUGASAN</div><div class="stat-v" id="st-total">0</div></div>
-      <div class="stat stat-pending"><div class="stat-l">BELUM MULA</div><div class="stat-v" id="st-pending">0</div></div>
-      <div class="stat stat-progress"><div class="stat-l">SEDANG BERJALAN</div><div class="stat-v" id="st-progress">0</div></div>
-      <div class="stat stat-done"><div class="stat-l">SELESAI</div><div class="stat-v" id="st-done">0</div></div>
-    </div>
+  <section class="card" id="guest-notice">
+    <strong>Akses Terhad:</strong> Sila log masuk sebagai <strong>Staf</strong> atau <strong>Admin</strong> untuk melihat statistik, carta, dan jadual tugasan lapangan.
   </section>
 
-  <section class="card">
-    <div class="grid-2">
-      <div>
-        <h4 style="margin:0 0 8px;">Peratusan Mengikut Kawasan</h4>
-        <div class="chart-bars" id="chart-area"></div>
+  <div id="private-dashboard" style="display:none;">
+    <section class="card">
+      <div class="grid-4">
+        <div class="stat stat-total"><div class="stat-l">JUMLAH TUGASAN</div><div class="stat-v" id="st-total">0</div></div>
+        <div class="stat stat-pending"><div class="stat-l">BELUM MULA</div><div class="stat-v" id="st-pending">0</div></div>
+        <div class="stat stat-progress"><div class="stat-l">SEDANG BERJALAN</div><div class="stat-v" id="st-progress">0</div></div>
+        <div class="stat stat-done"><div class="stat-l">SELESAI</div><div class="stat-v" id="st-done">0</div></div>
       </div>
-      <div>
-        <h4 style="margin:0 0 8px;">Peratusan Mengikut Jenis Perkhidmatan</h4>
-        <div class="chart-bars" id="chart-service"></div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="card no-print">
-    <div class="grid-4">
-      <div><label>Tarikh</label><input type="date" id="filter-date"></div>
-      <div><label>Kawasan</label><input type="text" id="filter-area" placeholder="Contoh: Slim River, Kuala Slim"></div>
-      <div><label>Status</label>
-        <select id="filter-status">
-          <option value="ALL">Semua</option>
-          <option value="Belum mula">Belum mula</option>
-          <option value="Sedang berjalan">Sedang berjalan</option>
-          <option value="Selesai">Selesai</option>
-        </select>
+    <section class="card">
+      <div class="grid-2">
+        <div>
+          <h4 style="margin:0 0 8px;">Peratusan Mengikut Kawasan</h4>
+          <div class="chart-bars" id="chart-area"></div>
+        </div>
+        <div>
+          <h4 style="margin:0 0 8px;">Peratusan Mengikut Jenis Perkhidmatan</h4>
+          <div class="chart-bars" id="chart-service"></div>
+        </div>
       </div>
-      <div><label>Carian</label><input type="text" id="filter-q" placeholder="Staf / Pelanggan / Perkhidmatan"></div>
-    </div>
-  </section>
+    </section>
+
+    <section class="card no-print">
+      <div class="grid-4">
+        <div><label>Tarikh</label><input type="date" id="filter-date"></div>
+        <div><label>Kawasan</label><input type="text" id="filter-area" placeholder="Contoh: Slim River, Kuala Slim"></div>
+        <div><label>Status</label>
+          <select id="filter-status">
+            <option value="ALL">Semua</option>
+            <option value="Belum mula">Belum mula</option>
+            <option value="Sedang berjalan">Sedang berjalan</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+        </div>
+        <div><label>Carian</label><input type="text" id="filter-q" placeholder="Staf / Pelanggan / Perkhidmatan"></div>
+      </div>
+    </section>
+  </div>
 
   <section class="card no-print" id="admin-panel" style="display:none;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
@@ -262,7 +268,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" id="task-section" style="display:none;">
     <h3 style="margin:0 0 12px;">Senarai Jadual Tugasan</h3>
     <div id="task-list"></div>
   </section>
@@ -475,9 +481,13 @@
     pruneLocalLogs();
     applyBrandLogo();
     const isAdmin = session.role === "admin", isStaff = session.role === "staff";
+    const isLoggedIn = isAdmin || isStaff;
     $("session-indicator").textContent = isAdmin ? "Mod: Admin" : isStaff ? `Mod: Staf (${session.staffName})` : "Mod: Belum Log Masuk";
-    $("btn-logout").style.display = (isAdmin || isStaff) ? "inline-flex" : "none";
+    $("btn-logout").style.display = isLoggedIn ? "inline-flex" : "none";
     $("staff-login-card").style.display = isAdmin ? "none" : "block";
+    $("guest-notice").style.display = isLoggedIn ? "none" : "block";
+    $("private-dashboard").style.display = isLoggedIn ? "block" : "none";
+    $("task-section").style.display = isLoggedIn ? "block" : "none";
     $("admin-panel").style.display = isAdmin ? "block" : "none";
     $("gs-url").value = state.gsUrl || DEFAULT_GS_URL;
     if ($("logo-url-input") && !$("logo-url-input").value && state.logoSrc && !state.logoSrc.startsWith("data:")) $("logo-url-input").value = state.logoSrc;
