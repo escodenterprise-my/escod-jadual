@@ -95,7 +95,6 @@
 </header>
 
 <main class="wrap">
-  <!-- Kad Login Staf (Luar Mod Admin) -->
   <section class="card no-print" id="staff-login-card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
       <h3 style="margin:0;">Log Masuk Staf (Lihat Jadual)</h3>
@@ -113,7 +112,6 @@
     </div>
   </section>
 
-  <!-- Rajah Nombor Berwarna -->
   <section class="card">
     <div class="grid-4">
       <div class="stat stat-total"><div class="stat-l">JUMLAH TUGASAN</div><div class="stat-v" id="st-total">0</div></div>
@@ -123,7 +121,6 @@
     </div>
   </section>
 
-  <!-- 2 Rajah Peratusan Berwarna -->
   <section class="card">
     <div class="grid-2">
       <div>
@@ -137,7 +134,6 @@
     </div>
   </section>
 
-  <!-- Tapisan Tarikh & Kawasan -->
   <section class="card no-print">
     <div class="grid-4">
       <div><label>Tarikh</label><input type="date" id="filter-date"></div>
@@ -154,7 +150,6 @@
     </div>
   </section>
 
-  <!-- Panel Admin -->
   <section class="card no-print" id="admin-panel" style="display:none;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
       <h3 style="margin:0;">Panel Admin ESCOD ENTERPRISE</h3>
@@ -169,7 +164,6 @@
       <div><label>Spreadsheet ID (Rujukan)</label><input type="text" id="gs-sheet-id" value="1QehkcjuxufyxOU85xpAriSwbybscDYHeaL1CRxf9iHQ"></div>
     </div>
 
-    <!-- Kawalan Logo Rasmi -->
     <div class="card" style="background:#f8fafc;">
       <h4 style="margin:0 0 8px;">Logo Rasmi ESCOD ENTERPRISE</h4>
       <div class="grid-3" style="margin-bottom:8px;">
@@ -186,10 +180,9 @@
           <button type="button" class="btn-outline" id="btn-reset-logo">Logo Asal</button>
         </div>
       </div>
-      <small style="color:#64748b;">Default: <code>./New logo 2025.jpg</code> (letak fail dalam folder yang sama di GitHub Pages atau muat naik terus ke localStorage).</small>
+      <small style="color:#64748b;">Default: <code>./New logo 2025.jpg</code></small>
     </div>
 
-    <!-- Borang Tugasan Lapangan (Admin) -->
     <div class="card" style="background:#f8fafc;">
       <h4 style="margin:0 0 10px;" id="form-title">Borang Tugasan Lapangan (Admin)</h4>
       <input type="hidden" id="task-id">
@@ -217,7 +210,6 @@
       </div>
     </div>
 
-    <!-- E-mel Tugasan kepada Staf -->
     <div class="card" style="background:#f8fafc;">
       <h4 style="margin:0 0 8px;">E-mel Tugasan kepada Staf</h4>
       <div class="grid-3">
@@ -233,16 +225,19 @@
       </div>
     </div>
 
-    <!-- Pengurusan Data Staf -->
     <div class="card" style="background:#f8fafc;">
-      <h4 style="margin:0 0 8px;">Data Staf</h4>
+      <h4 style="margin:0 0 8px;" id="staff-form-title">Data Staf</h4>
+      <input type="hidden" id="stf-edit-index">
       <div class="grid-4" style="margin-bottom:8px;">
         <div><label>Nama</label><input type="text" id="stf-name" placeholder="Nama penuh"></div>
         <div><label>Nombor MyKad</label><input type="text" id="stf-mykad" placeholder="12 digit tanpa sengkang"></div>
         <div><label>No. Tel</label><input type="text" id="stf-phone" placeholder="01x-xxxxxxx"></div>
         <div><label>E-mel</label><input type="email" id="stf-email" placeholder="staf@contoh.com"></div>
       </div>
-      <button type="button" class="btn-primary" id="btn-add-staff" style="margin-bottom:10px;">Tambah / Kemas Kini Staf</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button type="button" class="btn-primary" id="btn-add-staff">Tambah / Kemas Kini Staf</button>
+        <button type="button" class="btn-outline" id="btn-cancel-edit-staff" style="display:none;">Batal Edit Staf</button>
+      </div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Nama</th><th>MyKad</th><th>No. Tel</th><th>E-mel</th><th>Tindakan</th></tr></thead>
@@ -251,15 +246,13 @@
       </div>
     </div>
 
-    <!-- Arkib Tugasan Selesai -->
     <div class="card" style="background:#f0fdf4;">
       <h4 style="margin:0 0 8px;">Arkib Tugasan Selesai (Edit / Padam 2 Langkah)</h4>
       <div id="completed-list"></div>
     </div>
 
-    <!-- Log Timestamp -->
     <div class="card" style="background:#f8fafc;">
-      <h4 style="margin:0 0 8px;">Log Timestamp (Login &amp; Status &rarr; Selesai)</h4>
+      <h4 style="margin:0 0 8px;">Log Timestamp (Auto-padam &gt; 3 bulan)</h4>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Masa</th><th>Peranan / Staf</th><th>Tindakan</th><th>Butiran</th></tr></thead>
@@ -269,14 +262,12 @@
     </div>
   </section>
 
-  <!-- Senarai Tugasan Utama -->
   <section class="card">
     <h3 style="margin:0 0 12px;">Senarai Jadual Tugasan</h3>
     <div id="task-list"></div>
   </section>
 </main>
 
-<!-- Modal Login Admin Token -->
 <div class="modal" id="admin-modal">
   <div class="modal-box">
     <h3 style="margin:0 0 8px;">Log Masuk Admin (Token Keselamatan)</h3>
@@ -289,7 +280,6 @@
   </div>
 </div>
 
-<!-- Modal Pengesahan 2 Langkah -->
 <div class="modal" id="confirm2-modal">
   <div class="modal-box">
     <div style="font-size:11px;font-weight:800;color:#dc2626;" id="c2-tag">PENGESAHAN 2 LANGKAH</div>
@@ -317,6 +307,7 @@
   const DB_KEY = "escod_jadual_v2";
   const DEFAULT_GS_URL = "https://script.google.com/macros/s/AKfycbyj5PyEZ-2xKXDa35dyqg8r8iX01wqJjjEMEijM7SkLwkeawD3ciixA5owncNdtE5Ls/exec";
   const DEFAULT_LOGO_SRC = "./New logo 2025.jpg";
+  const LOG_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
   const today = () => new Date().toISOString().slice(0, 10);
   const nowStr = () => new Date().toLocaleString("ms-MY");
   const cleanId = s => String(s || "").replace(/\D/g, "");
@@ -327,16 +318,13 @@
     staffLoginOpen: true,
     gsUrl: DEFAULT_GS_URL,
     logoSrc: DEFAULT_LOGO_SRC,
-    staff: [
-      { name: "Ahmad Zairi", mykad: "850101081234", phone: "012-4765978", email: "escodenterprise@gmail.com" }
-    ],
+    staff: [{ name: "Ahmad Zairi", mykad: "850101081234", phone: "012-4765978", email: "escodenterprise@gmail.com" }],
     tasks: [
       { id: "T-1", date: today(), area: "Kuala Slim", service: "SPD & Pendawaian", client: "Kampung Jaya", staff: "Ahmad Zairi", maps: "Kampung Jaya, Kuala Slim", scope: "Pemeriksaan kotak agihan & SPD", status: "Sedang berjalan" },
       { id: "T-2", date: today(), area: "Slim River", service: "Aircond", client: "Pejabat Tapak", staff: "Ahmad Zairi", maps: "Slim River, Perak", scope: "Servis & cuci unit aircond", status: "Belum mula" }
     ],
     logs: []
   };
-
   if (!state.gsUrl) state.gsUrl = DEFAULT_GS_URL;
 
   let session = { role: null, staffName: "" };
@@ -344,7 +332,24 @@
   let pendingConfirm = null;
 
   const save = () => localStorage.setItem(DB_KEY, JSON.stringify(state));
-  const addLog = (role, action, detail) => { state.logs.unshift({ time: nowStr(), role, action, detail }); save(); };
+
+  function parseLogTime(str) {
+    if (!str) return NaN;
+    const m = String(str).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:,\s*(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+    if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)).getTime();
+    const d = new Date(str);
+    return isNaN(d.getTime()) ? NaN : d.getTime();
+  }
+
+  function pruneLocalLogs() {
+    const cutoff = Date.now() - LOG_RETENTION_MS;
+    state.logs = (state.logs || []).filter(l => {
+      const ms = parseLogTime(l && l.time);
+      return isNaN(ms) ? true : ms >= cutoff;
+    });
+  }
+
+  const addLog = (role, action, detail) => { state.logs.unshift({ time: nowStr(), role, action, detail }); pruneLocalLogs(); save(); };
 
   function toast(msg) {
     const el = $("toast");
@@ -355,30 +360,46 @@
   }
 
   function applyBrandLogo() {
-    const img = $("brand-logo-img");
-    const svg = $("brand-logo-svg");
+    const img = $("brand-logo-img"), svg = $("brand-logo-svg");
     const src = (state.logoSrc || DEFAULT_LOGO_SRC || "").trim();
-
-    if (!src) {
-      img.removeAttribute("src");
-      img.style.display = "none";
-      svg.style.display = "block";
-      return;
-    }
-
+    if (!src) { img.removeAttribute("src"); img.style.display = "none"; svg.style.display = "block"; return; }
     img.onload = () => { img.style.display = "block"; svg.style.display = "none"; };
     img.onerror = () => {
       if (img.dataset.fallbackTried !== "1" && DEFAULT_LOGO_SRC && src !== DEFAULT_LOGO_SRC) {
-        img.dataset.fallbackTried = "1";
-        img.src = DEFAULT_LOGO_SRC;
-        return;
+        img.dataset.fallbackTried = "1"; img.src = DEFAULT_LOGO_SRC; return;
       }
-      img.style.display = "none";
-      svg.style.display = "block";
+      img.style.display = "none"; svg.style.display = "block";
     };
-
     img.dataset.fallbackTried = "0";
     img.src = src;
+  }
+
+  async function syncToSheets(silent = false) {
+    const url = ($("gs-url")?.value || DEFAULT_GS_URL).trim();
+    state.gsUrl = url; save();
+    if (!url || !adminTokenSession) {
+      if (!silent) alert("Sila log masuk Admin dan pastikan URL Apps Script diisi.");
+      return false;
+    }
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "sync",
+          token: adminTokenSession,
+          spreadsheetId: ($("gs-sheet-id")?.value || "1QehkcjuxufyxOU85xpAriSwbybscDYHeaL1CRxf9iHQ").trim(),
+          tasks: state.tasks, staff: state.staff, logs: state.logs
+        })
+      });
+      const data = await res.json();
+      if (!data || !data.ok) { if (!silent) alert(data?.message || "Gagal menyalin ke Google Sheets."); return false; }
+      if (!silent) toast("Data disalin ke Google Sheets.");
+      return true;
+    } catch {
+      if (!silent) alert("Gagal menghantar ke Google Sheets.");
+      return false;
+    }
   }
 
   async function pullFromSheets() {
@@ -388,24 +409,26 @@
     const res = await fetch(`${url}?spreadsheetId=${sheetId}`, { cache: "no-store" });
     const data = await res.json();
     if (!data || !data.ok) throw new Error("Respon tidak sah");
-
     if (typeof data.staffLoginOpen === "boolean") state.staffLoginOpen = data.staffLoginOpen;
     if (Array.isArray(data.tasks) && data.tasks.length) state.tasks = data.tasks;
     if (Array.isArray(data.staff) && data.staff.length) state.staff = data.staff;
     if (Array.isArray(data.logs)) state.logs = data.logs;
-    save();
-    render();
+    pruneLocalLogs(); save(); render();
   }
 
   function openConfirm2(tag, title, desc, onOk) {
     pendingConfirm = onOk;
-    $("c2-tag").textContent = tag;
-    $("c2-title").textContent = title;
-    $("c2-desc").textContent = desc;
-    $("c2-check1").checked = false;
-    $("c2-check2").checked = false;
-    $("c2-confirm").disabled = true;
+    $("c2-tag").textContent = tag; $("c2-title").textContent = title; $("c2-desc").textContent = desc;
+    $("c2-check1").checked = false; $("c2-check2").checked = false; $("c2-confirm").disabled = true;
     $("confirm2-modal").classList.add("open");
+  }
+
+  function resetStaffForm() {
+    $("stf-edit-index").value = "";
+    $("staff-form-title").textContent = "Data Staf";
+    $("btn-add-staff").textContent = "Tambah / Kemas Kini Staf";
+    $("btn-cancel-edit-staff").style.display = "none";
+    ["stf-name","stf-mykad","stf-phone","stf-email"].forEach(id => $(id).value = "");
   }
 
   function renderBars(elId, mapObj, colors) {
@@ -414,8 +437,7 @@
     if (!entries.length) { $(elId).innerHTML = '<small style="color:#64748b;">Tiada data.</small>'; return; }
     $(elId).innerHTML = entries.map(([k, v], i) => {
       const pct = Math.round((v / total) * 100);
-      const col = colors[i % colors.length];
-      return `<div class="bar-row"><span>${esc(k)}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col};"></div></div><strong>${pct}% (${v})</strong></div>`;
+      return `<div class="bar-row"><span>${esc(k)}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${colors[i % colors.length]};"></div></div><strong>${pct}% (${v})</strong></div>`;
     }).join("");
   }
 
@@ -424,26 +446,14 @@
     const waText = encodeURIComponent(`*ESCOD ENTERPRISE*\nTarikh: ${t.date}\nKawasan: ${t.area}\nPerkhidmatan: ${t.service}\nPelanggan: ${t.client}\nStaf: ${t.staff || "-"}\nStatus: ${t.status}\nSkop: ${t.scope || "-"}`);
     const badge = t.status === "Selesai" ? "b-done" : t.status === "Sedang berjalan" ? "b-progress" : "b-pending";
     const canOperate = session.role === "admin" || session.role === "staff";
-
     let statusControls = "";
     if (session.role === "admin") {
-      statusControls = `<select data-act="set-status" style="max-width:170px;min-height:34px;">
-        ${["Belum mula","Sedang berjalan","Selesai"].map(s => `<option ${t.status===s?"selected":""}>${s}</option>`).join("")}
-      </select>`;
+      statusControls = `<select data-act="set-status" style="max-width:170px;min-height:34px;">${["Belum mula","Sedang berjalan","Selesai"].map(s => `<option ${t.status===s?"selected":""}>${s}</option>`).join("")}</select>`;
     } else if (session.role === "staff") {
-      if (t.status !== "Selesai") {
-        statusControls = `
-          <select data-act="staff-status" style="max-width:170px;min-height:34px;">
-            <option value="Belum mula" ${t.status==="Belum mula"?"selected":""}>Belum mula</option>
-            <option value="Sedang berjalan" ${t.status==="Sedang berjalan"?"selected":""}>Sedang berjalan</option>
-          </select>
-          <button type="button" class="btn-success" data-act="mark-done">Tanda Selesai (2x)</button>
-        `;
-      } else {
-        statusControls = `<span class="badge b-done">Selesai</span>`;
-      }
+      statusControls = t.status !== "Selesai"
+        ? `<select data-act="staff-status" style="max-width:170px;min-height:34px;"><option value="Belum mula" ${t.status==="Belum mula"?"selected":""}>Belum mula</option><option value="Sedang berjalan" ${t.status==="Sedang berjalan"?"selected":""}>Sedang berjalan</option></select><button type="button" class="btn-success" data-act="mark-done">Tanda Selesai (2x)</button>`
+        : `<span class="badge b-done">Selesai</span>`;
     }
-
     return `
       <div class="task-item ${t.status === "Selesai" ? "done" : t.status === "Sedang berjalan" ? "progress" : ""}" data-id="${esc(t.id)}">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -456,45 +466,28 @@
           ${canOperate ? statusControls : `<small style="color:#64748b;">Log masuk untuk kemas kini status.</small>`}
           <a class="btn-link btn-outline" target="_blank" rel="noopener" href="${mapsUrl}">Maps</a>
           <a class="btn-link btn-success" target="_blank" rel="noopener" href="https://wa.me/?text=${waText}">WhatsApp</a>
-          ${session.role === "admin" ? `
-            <button type="button" class="btn-primary" data-act="edit">Edit</button>
-            <button type="button" class="btn-danger" data-act="del">Padam</button>
-          ` : ""}
+          ${session.role === "admin" ? `<button type="button" class="btn-primary" data-act="edit">Edit</button><button type="button" class="btn-danger" data-act="del">Padam</button>` : ""}
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
   function render() {
+    pruneLocalLogs();
     applyBrandLogo();
-    const isAdmin = session.role === "admin";
-    const isStaff = session.role === "staff";
+    const isAdmin = session.role === "admin", isStaff = session.role === "staff";
     $("session-indicator").textContent = isAdmin ? "Mod: Admin" : isStaff ? `Mod: Staf (${session.staffName})` : "Mod: Belum Log Masuk";
     $("btn-logout").style.display = (isAdmin || isStaff) ? "inline-flex" : "none";
     $("staff-login-card").style.display = isAdmin ? "none" : "block";
     $("admin-panel").style.display = isAdmin ? "block" : "none";
     $("gs-url").value = state.gsUrl || DEFAULT_GS_URL;
-
-    if ($("logo-url-input") && !$("logo-url-input").value && state.logoSrc && !state.logoSrc.startsWith("data:")) {
-      $("logo-url-input").value = state.logoSrc;
-    }
+    if ($("logo-url-input") && !$("logo-url-input").value && state.logoSrc && !state.logoSrc.startsWith("data:")) $("logo-url-input").value = state.logoSrc;
 
     $("staff-gate-pill").className = "pill " + (state.staffLoginOpen ? "pill-open" : "pill-closed");
     $("staff-gate-pill").textContent = state.staffLoginOpen ? "Login Staf: DIBUKA" : "Login Staf: DITUTUP";
     $("staff-closed-alert").style.display = state.staffLoginOpen ? "none" : "block";
 
-    const fDate = $("filter-date").value;
-    const fArea = ($("filter-area").value || "").toLowerCase().trim();
-    const fStatus = $("filter-status").value;
-    const q = ($("filter-q").value || "").toLowerCase().trim();
-
-    const filtered = state.tasks.filter(t => {
-      if (fDate && t.date !== fDate) return false;
-      if (fArea && !String(t.area || "").toLowerCase().includes(fArea)) return false;
-      if (fStatus !== "ALL" && t.status !== fStatus) return false;
-      if (q && ![t.client, t.staff, t.area, t.service, t.scope].some(v => String(v || "").toLowerCase().includes(q))) return false;
-      return true;
-    });
+    const fDate = $("filter-date").value, fArea = ($("filter-area").value || "").toLowerCase().trim(), fStatus = $("filter-status").value, q = ($("filter-q").value || "").toLowerCase().trim();
+    const filtered = state.tasks.filter(t => (!fDate || t.date === fDate) && (!fArea || String(t.area || "").toLowerCase().includes(fArea)) && (fStatus === "ALL" || t.status === fStatus) && (!q || [t.client, t.staff, t.area, t.service, t.scope].some(v => String(v || "").toLowerCase().includes(q))));
 
     $("st-total").textContent = filtered.length;
     $("st-pending").textContent = filtered.filter(t => t.status === "Belum mula").length;
@@ -502,10 +495,7 @@
     $("st-done").textContent = filtered.filter(t => t.status === "Selesai").length;
 
     const areaMap = {}, srvMap = {};
-    filtered.forEach(t => {
-      areaMap[t.area || "Lain-lain"] = (areaMap[t.area || "Lain-lain"] || 0) + 1;
-      srvMap[t.service || "Lain-lain"] = (srvMap[t.service || "Lain-lain"] || 0) + 1;
-    });
+    filtered.forEach(t => { areaMap[t.area || "Lain-lain"] = (areaMap[t.area || "Lain-lain"] || 0) + 1; srvMap[t.service || "Lain-lain"] = (srvMap[t.service || "Lain-lain"] || 0) + 1; });
     renderBars("chart-area", areaMap, ["#0284c7","#059669","#d97706","#7c3aed","#e11d48"]);
     renderBars("chart-service", srvMap, ["#0f766e","#2563eb","#ea580c","#9333ea","#16a34a"]);
 
@@ -516,16 +506,17 @@
     $("email-target").innerHTML = `<option value="ALL">Semua Staf</option>` + state.staff.map(s => `<option value="${esc(s.email)}">${esc(s.name)} (${esc(s.email)})</option>`).join("");
 
     $("staff-tbody").innerHTML = state.staff.map((s, i) => `
-      <tr><td>${esc(s.name)}</td><td>${esc(s.mykad)}</td><td>${esc(s.phone)}</td><td>${esc(s.email)}</td>
-      <td><button type="button" class="btn-danger" data-del-staff="${i}">Padam</button></td></tr>
-    `).join("");
+      <tr>
+        <td>${esc(s.name)}</td><td>${esc(s.mykad)}</td><td>${esc(s.phone)}</td><td>${esc(s.email)}</td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn-primary" data-edit-staff="${i}">Edit Staf</button>
+          <button type="button" class="btn-danger" data-del-staff="${i}">Padam</button>
+        </td>
+      </tr>`).join("");
 
     const completed = state.tasks.filter(t => t.status === "Selesai");
     $("completed-list").innerHTML = completed.length ? completed.map(renderTaskCard).join("") : '<small style="color:#64748b;">Belum ada tugasan selesai.</small>';
-
-    $("log-tbody").innerHTML = state.logs.slice(0, 50).map(l => `
-      <tr><td>${esc(l.time)}</td><td>${esc(l.role)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>
-    `).join("");
+    $("log-tbody").innerHTML = state.logs.slice(0, 50).map(l => `<tr><td>${esc(l.time)}</td><td>${esc(l.role)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join("");
   }
 
   function handleTaskEvent(e) {
@@ -534,148 +525,65 @@
     const t = state.tasks.find(x => x.id === card.dataset.id);
     if (!t) return;
     const act = e.target.dataset.act;
-
     if (e.type === "change" && act === "set-status" && session.role === "admin") {
-      const prev = t.status;
-      t.status = e.target.value;
+      const prev = t.status; t.status = e.target.value;
       if (prev !== "Selesai" && t.status === "Selesai") addLog("Admin", "Status → Selesai", `${t.id} (${t.client})`);
       save(); render();
     } else if (e.type === "change" && act === "staff-status" && session.role === "staff") {
-      t.status = e.target.value;
-      save(); render(); toast("Status dikemas kini.");
+      t.status = e.target.value; save(); render(); toast("Status dikemas kini.");
     } else if (e.type === "click" && act === "mark-done" && session.role === "staff") {
       openConfirm2("STAF • 2 LANGKAH", "Tanda Tugasan Selesai", `${t.client} (${t.date})`, () => {
-        t.status = "Selesai";
-        addLog(`Staf: ${session.staffName}`, "Status → Selesai", `${t.id} (${t.client})`);
-        save(); render(); toast("Ditanda Selesai.");
+        t.status = "Selesai"; addLog(`Staf: ${session.staffName}`, "Status → Selesai", `${t.id} (${t.client})`); save(); render(); toast("Ditanda Selesai.");
       });
     } else if (e.type === "click" && act === "edit" && session.role === "admin") {
-      $("task-id").value = t.id; $("task-date").value = t.date; $("task-area").value = t.area;
-      $("task-service").value = t.service; $("task-status").value = t.status; $("task-client").value = t.client;
-      $("task-staff").value = t.staff; $("task-maps").value = t.maps || ""; $("task-scope").value = t.scope || "";
+      $("task-id").value = t.id; $("task-date").value = t.date; $("task-area").value = t.area; $("task-service").value = t.service;
+      $("task-status").value = t.status; $("task-client").value = t.client; $("task-staff").value = t.staff;
+      $("task-maps").value = t.maps || ""; $("task-scope").value = t.scope || "";
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (e.type === "click" && act === "del" && session.role === "admin") {
       openConfirm2("PADAM • 2 LANGKAH", "Padam Tugasan", `${t.date} — ${t.client}`, () => {
-        state.tasks = state.tasks.filter(x => x.id !== t.id);
-        addLog("Admin", "Padam Tugasan", `${t.id} (${t.client})`);
-        save(); render(); toast("Tugasan dipadam.");
+        state.tasks = state.tasks.filter(x => x.id !== t.id); addLog("Admin", "Padam Tugasan", `${t.id} (${t.client})`); save(); render(); toast("Tugasan dipadam.");
       });
     }
   }
 
-  ["click", "change"].forEach(ev => {
-    $("task-list").addEventListener(ev, handleTaskEvent);
-    $("completed-list").addEventListener(ev, handleTaskEvent);
-  });
+  ["click", "change"].forEach(ev => { $("task-list").addEventListener(ev, handleTaskEvent); $("completed-list").addEventListener(ev, handleTaskEvent); });
 
   $("btn-open-admin-login").addEventListener("click", () => { $("admin-token-input").value = ""; $("admin-modal").classList.add("open"); });
   $("btn-admin-cancel").addEventListener("click", () => $("admin-modal").classList.remove("open"));
-
   $("btn-admin-confirm").addEventListener("click", async () => {
-    const token = $("admin-token-input").value.trim();
-    const url = ($("gs-url")?.value || state.gsUrl || DEFAULT_GS_URL).trim();
+    const token = $("admin-token-input").value.trim(), url = ($("gs-url")?.value || DEFAULT_GS_URL).trim();
     if (!token) return alert("Masukkan token keselamatan.");
-    if (!url) return alert("URL Google Apps Script tiada.");
-
     try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "verify_admin",
-          token,
-          spreadsheetId: ($("gs-sheet-id")?.value || "1QehkcjuxufyxOU85xpAriSwbybscDYHeaL1CRxf9iHQ").trim()
-        })
-      });
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "verify_admin", token, spreadsheetId: ($("gs-sheet-id")?.value || "1QehkcjuxufyxOU85xpAriSwbybscDYHeaL1CRxf9iHQ").trim() }) });
       const data = await res.json();
-      if (!data || !data.ok) {
-        addLog("Tidak Dikenali", "Gagal Login Admin", "Ditolak oleh Script Properties");
-        return alert(data?.message || "Token keselamatan tidak sah.");
-      }
-      adminTokenSession = token;
-      session = { role: "admin", staffName: "Admin" };
-      $("admin-modal").classList.remove("open");
-      addLog("Admin", "Login Token", "Disahkan melalui Script Properties");
-      render();
-      toast("Mod Admin aktif.");
-    } catch {
-      alert("Gagal mengesahkan token dengan Apps Script. Semak deployment & akses Web App.");
-    }
+      if (!data || !data.ok) { addLog("Tidak Dikenali", "Gagal Login Admin", "Ditolak oleh Script Properties"); return alert(data?.message || "Token keselamatan tidak sah."); }
+      adminTokenSession = token; session = { role: "admin", staffName: "Admin" };
+      $("admin-modal").classList.remove("open"); addLog("Admin", "Login Token", "Disahkan melalui Script Properties"); render(); toast("Mod Admin aktif.");
+    } catch { alert("Gagal mengesahkan token dengan Apps Script."); }
   });
 
   $("btn-staff-login").addEventListener("click", () => {
-    const name = $("staff-login-name").value.trim();
-    const mykad = cleanId($("staff-login-mykad").value);
-    if (!state.staffLoginOpen) {
-      addLog(name || "Staf", "Cubaan Login Ditolak", "Login staf ditutup oleh Admin");
-      alert("Log masuk staf sedang ditutup oleh Admin. Sila hubungi Admin (012-4765978).");
-      return;
-    }
+    const name = $("staff-login-name").value.trim(), mykad = cleanId($("staff-login-mykad").value);
+    if (!state.staffLoginOpen) { addLog(name || "Staf", "Cubaan Login Ditolak", "Login staf ditutup oleh Admin"); return alert("Log masuk staf sedang ditutup oleh Admin. Sila hubungi Admin (012-4765978)."); }
     const found = state.staff.find(s => s.name.toLowerCase() === name.toLowerCase() && cleanId(s.mykad) === mykad);
-    if (!found) {
-      addLog(name || "Staf", "Gagal Login Staf", `MyKad: ${mykad || "-"}`);
-      alert("Nama penuh atau Nombor MyKad tidak sepadan dengan data staf.");
-      return;
-    }
-    session = { role: "staff", staffName: found.name };
-    addLog(`Staf: ${found.name}`, "Login Staf", "Berjaya melihat jadual");
-    render(); toast(`Selamat datang, ${found.name}`);
+    if (!found) { addLog(name || "Staf", "Gagal Login Staf", `MyKad: ${mykad || "-"}`); return alert("Nama penuh atau Nombor MyKad tidak sepadan dengan data staf."); }
+    session = { role: "staff", staffName: found.name }; addLog(`Staf: ${found.name}`, "Login Staf", "Berjaya melihat jadual"); render(); toast(`Selamat datang, ${found.name}`);
   });
 
-  $("btn-logout").addEventListener("click", () => {
-    session = { role: null, staffName: "" };
-    adminTokenSession = "";
-    render();
-  });
+  $("btn-logout").addEventListener("click", () => { session = { role: null, staffName: "" }; adminTokenSession = ""; resetStaffForm(); render(); });
+  $("btn-refresh").addEventListener("click", async () => { try { await pullFromSheets(); toast("Data ditarik dari Google Sheets."); } catch { render(); toast("Jadual disegarkan (mod lokal)."); } });
+  $("btn-toggle-staff-gate").addEventListener("click", () => { state.staffLoginOpen = !state.staffLoginOpen; addLog("Admin", "Kebenaran Login Staf", state.staffLoginOpen ? "DIBUKA" : "DITUTUP"); save(); render(); });
 
-  $("btn-refresh").addEventListener("click", async () => {
-    try {
-      await pullFromSheets();
-      toast("Data ditarik dari Google Sheets.");
-    } catch {
-      render();
-      toast("Jadual disegarkan (mod lokal).");
-    }
-  });
-
-  $("btn-toggle-staff-gate").addEventListener("click", () => {
-    state.staffLoginOpen = !state.staffLoginOpen;
-    addLog("Admin", "Kebenaran Login Staf", state.staffLoginOpen ? "DIBUKA" : "DITUTUP");
-    save(); render();
-  });
-
-  $("btn-save-logo-url").addEventListener("click", () => {
-    const url = ($("logo-url-input").value || "").trim();
-    if (!url) return alert("Masukkan URL gambar logo terlebih dahulu.");
-    state.logoSrc = url;
-    addLog("Admin", "Kemas Kini Logo", "URL logo disimpan");
-    save(); applyBrandLogo(); toast("URL logo dikemas kini.");
-  });
-
+  $("btn-save-logo-url").addEventListener("click", () => { const url = ($("logo-url-input").value || "").trim(); if (!url) return alert("Masukkan URL gambar logo terlebih dahulu."); state.logoSrc = url; addLog("Admin", "Kemas Kini Logo", "URL logo disimpan"); save(); applyBrandLogo(); toast("URL logo dikemas kini."); });
   $("logo-file-input").addEventListener("change", e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 1.5 * 1024 * 1024) {
-      e.target.value = "";
-      return alert("Saiz fail terlalu besar (had ~1.5MB untuk localStorage).");
-    }
+    const file = e.target.files?.[0]; if (!file) return;
+    if (file.size > 1.5 * 1024 * 1024) { e.target.value = ""; return alert("Saiz fail terlalu besar (had ~1.5MB untuk localStorage)."); }
     const reader = new FileReader();
-    reader.onload = () => {
-      state.logoSrc = String(reader.result || "");
-      $("logo-url-input").value = "";
-      addLog("Admin", "Kemas Kini Logo", `Fail dimuat naik: ${file.name}`);
-      save(); applyBrandLogo(); toast("Logo berjaya dimuat naik.");
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
+    reader.onload = () => { state.logoSrc = String(reader.result || ""); $("logo-url-input").value = ""; addLog("Admin", "Kemas Kini Logo", `Fail dimuat naik: ${file.name}`); save(); applyBrandLogo(); toast("Logo berjaya dimuat naik."); };
+    reader.readAsDataURL(file); e.target.value = "";
   });
-
-  $("btn-reset-logo").addEventListener("click", () => {
-    state.logoSrc = DEFAULT_LOGO_SRC;
-    $("logo-url-input").value = DEFAULT_LOGO_SRC;
-    addLog("Admin", "Reset Logo", "Kembali ke New logo 2025.jpg");
-    save(); applyBrandLogo(); toast("Logo dikembalikan ke asal.");
-  });
+  $("btn-reset-logo").addEventListener("click", () => { state.logoSrc = DEFAULT_LOGO_SRC; $("logo-url-input").value = DEFAULT_LOGO_SRC; addLog("Admin", "Reset Logo", "Kembali ke New logo 2025.jpg"); save(); applyBrandLogo(); toast("Logo dikembalikan ke asal."); });
 
   $("btn-save-task").addEventListener("click", () => {
     const date = $("task-date").value, area = $("task-area").value.trim(), service = $("task-service").value.trim(), client = $("task-client").value.trim();
@@ -685,30 +593,48 @@
     const idx = state.tasks.findIndex(x => x.id === id);
     if (idx >= 0) state.tasks[idx] = rec; else state.tasks.unshift(rec);
     if (rec.status === "Selesai") addLog("Admin", "Status → Selesai", `${id} (${client})`);
-    $("task-id").value = "";
-    save(); render(); toast("Tugasan disimpan.");
+    $("task-id").value = ""; save(); render();
+    if (session.role === "admin" && adminTokenSession) {
+      syncToSheets(true).then(ok => toast(ok ? "Tugasan disimpan & disegerak ke Sheets." : "Tugasan disimpan (lokal)."));
+    } else { toast("Tugasan disimpan (lokal)."); }
   });
 
-  $("btn-reset-task").addEventListener("click", () => {
-    ["task-id","task-area","task-service","task-client","task-maps","task-scope"].forEach(id => $(id).value = "");
-    $("task-date").value = today(); $("task-status").value = "Belum mula";
-  });
+  $("btn-reset-task").addEventListener("click", () => { ["task-id","task-area","task-service","task-client","task-maps","task-scope"].forEach(id => $(id).value = ""); $("task-date").value = today(); $("task-status").value = "Belum mula"; });
 
   $("btn-add-staff").addEventListener("click", () => {
     const name = $("stf-name").value.trim(), mykad = cleanId($("stf-mykad").value), phone = $("stf-phone").value.trim(), email = $("stf-email").value.trim();
     if (!name || !mykad) return alert("Nama dan Nombor MyKad wajib diisi.");
-    const idx = state.staff.findIndex(s => cleanId(s.mykad) === mykad);
+    const editIdx = $("stf-edit-index").value;
     const item = { name, mykad, phone, email };
-    if (idx >= 0) state.staff[idx] = item; else state.staff.push(item);
-    ["stf-name","stf-mykad","stf-phone","stf-email"].forEach(id => $(id).value = "");
-    save(); render(); toast("Data staf disimpan.");
+    if (editIdx !== "" && state.staff[Number(editIdx)]) {
+      state.staff[Number(editIdx)] = item;
+      addLog("Admin", "Edit Staf", `${name} (${mykad})`);
+    } else {
+      const idx = state.staff.findIndex(s => cleanId(s.mykad) === mykad);
+      if (idx >= 0) state.staff[idx] = item; else state.staff.push(item);
+      addLog("Admin", "Simpan Staf", `${name} (${mykad})`);
+    }
+    resetStaffForm(); save(); render(); toast("Data staf disimpan.");
   });
 
+  $("btn-cancel-edit-staff").addEventListener("click", resetStaffForm);
+
   $("staff-tbody").addEventListener("click", e => {
-    const i = e.target.dataset.delStaff;
-    if (i === undefined) return;
-    state.staff.splice(Number(i), 1);
-    save(); render();
+    const editIdx = e.target.dataset.editStaff;
+    if (editIdx !== undefined) {
+      const s = state.staff[Number(editIdx)];
+      if (!s) return;
+      $("stf-edit-index").value = String(editIdx);
+      $("stf-name").value = s.name; $("stf-mykad").value = s.mykad; $("stf-phone").value = s.phone; $("stf-email").value = s.email;
+      $("staff-form-title").textContent = `Edit Staf: ${s.name}`;
+      $("btn-add-staff").textContent = "Simpan Perubahan Staf";
+      $("btn-cancel-edit-staff").style.display = "inline-flex";
+      return;
+    }
+    const delIdx = e.target.dataset.delStaff;
+    if (delIdx === undefined) return;
+    state.staff.splice(Number(delIdx), 1);
+    resetStaffForm(); save(); render();
   });
 
   $("btn-send-email").addEventListener("click", () => {
@@ -719,39 +645,12 @@
     window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent($("email-subject").value)}&body=${encodeURIComponent(body)}`;
   });
 
-  $("btn-sync-sheets").addEventListener("click", async () => {
-    const url = ($("gs-url").value || DEFAULT_GS_URL).trim();
-    state.gsUrl = url; save();
-    if (!url) return alert("Masukkan URL Google Apps Script Web App terlebih dahulu.");
-    if (!adminTokenSession) return alert("Sila log masuk semula dengan token Admin.");
-    try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "sync",
-          token: adminTokenSession,
-          spreadsheetId: $("gs-sheet-id").value.trim(),
-          tasks: state.tasks,
-          staff: state.staff,
-          logs: state.logs
-        })
-      });
-      const data = await res.json();
-      if (!data || !data.ok) return alert(data?.message || "Gagal menyalin ke Google Sheets.");
-      toast("Data disalin ke Google Sheets.");
-    } catch {
-      alert("Gagal menghantar ke Google Sheets.");
-    }
-  });
+  $("btn-sync-sheets").addEventListener("click", () => syncToSheets(false));
 
   $("c2-check1").addEventListener("change", () => $("c2-confirm").disabled = !($("c2-check1").checked && $("c2-check2").checked));
   $("c2-check2").addEventListener("change", () => $("c2-confirm").disabled = !($("c2-check1").checked && $("c2-check2").checked));
   $("c2-cancel").addEventListener("click", () => { pendingConfirm = null; $("confirm2-modal").classList.remove("open"); });
-  $("c2-confirm").addEventListener("click", () => {
-    if ($("c2-check1").checked && $("c2-check2").checked && pendingConfirm) pendingConfirm();
-    pendingConfirm = null; $("confirm2-modal").classList.remove("open");
-  });
+  $("c2-confirm").addEventListener("click", () => { if ($("c2-check1").checked && $("c2-check2").checked && pendingConfirm) pendingConfirm(); pendingConfirm = null; $("confirm2-modal").classList.remove("open"); });
 
   ["filter-date","filter-area","filter-status","filter-q"].forEach(id => $(id).addEventListener("input", render));
   $("task-date").value = today();
