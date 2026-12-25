@@ -280,8 +280,8 @@
 <div class="modal" id="admin-modal">
   <div class="modal-box">
     <h3 style="margin:0 0 8px;">Log Masuk Admin (Token Keselamatan)</h3>
-    <label>Token Keselamatan</label>
-    <input type="password" id="admin-token-input" placeholder="ESCOD-ADMIN-2026" style="margin-bottom:12px;">
+    <label>Token Keselamatan (Script Properties)</label>
+    <input type="password" id="admin-token-input" placeholder="Masukkan token keselamatan" style="margin-bottom:12px;">
     <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button type="button" class="btn-outline" id="btn-admin-cancel">Batal</button>
       <button type="button" class="btn-primary" id="btn-admin-confirm">Masuk</button>
@@ -315,7 +315,7 @@
 <script>
 (function () {
   const DB_KEY = "escod_jadual_v2";
-  const ADMIN_TOKEN = "ESCOD-ADMIN-2026";
+  const DEFAULT_GS_URL = "https://script.google.com/macros/s/AKfycbyj5PyEZ-2xKXDa35dyqg8r8iX01wqJjjEMEijM7SkLwkeawD3ciixA5owncNdtE5Ls/exec";
   const DEFAULT_LOGO_SRC = "./New logo 2025.jpg";
   const today = () => new Date().toISOString().slice(0, 10);
   const nowStr = () => new Date().toLocaleString("ms-MY");
@@ -325,7 +325,7 @@
 
   let state = JSON.parse(localStorage.getItem(DB_KEY) || "null") || {
     staffLoginOpen: true,
-    gsUrl: "",
+    gsUrl: DEFAULT_GS_URL,
     logoSrc: DEFAULT_LOGO_SRC,
     staff: [
       { name: "Ahmad Zairi", mykad: "850101081234", phone: "012-4765978", email: "escodenterprise@gmail.com" }
@@ -337,7 +337,10 @@
     logs: []
   };
 
+  if (!state.gsUrl) state.gsUrl = DEFAULT_GS_URL;
+
   let session = { role: null, staffName: "" };
+  let adminTokenSession = "";
   let pendingConfirm = null;
 
   const save = () => localStorage.setItem(DB_KEY, JSON.stringify(state));
@@ -363,10 +366,7 @@
       return;
     }
 
-    img.onload = () => {
-      img.style.display = "block";
-      svg.style.display = "none";
-    };
+    img.onload = () => { img.style.display = "block"; svg.style.display = "none"; };
     img.onerror = () => {
       if (img.dataset.fallbackTried !== "1" && DEFAULT_LOGO_SRC && src !== DEFAULT_LOGO_SRC) {
         img.dataset.fallbackTried = "1";
@@ -379,6 +379,22 @@
 
     img.dataset.fallbackTried = "0";
     img.src = src;
+  }
+
+  async function pullFromSheets() {
+    const url = ($("gs-url")?.value || state.gsUrl || DEFAULT_GS_URL).trim();
+    if (!url) return;
+    const sheetId = encodeURIComponent(($("gs-sheet-id")?.value || "1QehkcjuxufyxOU85xpAriSwbybscDYHeaL1CRxf9iHQ").trim());
+    const res = await fetch(`${url}?spreadsheetId=${sheetId}`, { cache: "no-store" });
+    const data = await res.json();
+    if (!data || !data.ok) throw new Error("Respon tidak sah");
+
+    if (typeof data.staffLoginOpen === "boolean") state.staffLoginOpen = data.staffLoginOpen;
+    if (Array.isArray(data.tasks) && data.tasks.length) state.tasks = data.tasks;
+    if (Array.isArray(data.staff) && data.staff.length) state.staff = data.staff;
+    if (Array.isArray(data.logs)) state.logs = data.logs;
+    save();
+    render();
   }
 
   function openConfirm2(tag, title, desc, onOk) {
@@ -457,7 +473,7 @@
     $("btn-logout").style.display = (isAdmin || isStaff) ? "inline-flex" : "none";
     $("staff-login-card").style.display = isAdmin ? "none" : "block";
     $("admin-panel").style.display = isAdmin ? "block" : "none";
-    $("gs-url").value = state.gsUrl || "";
+    $("gs-url").value = state.gsUrl || DEFAULT_GS_URL;
 
     if ($("logo-url-input") && !$("logo-url-input").value && state.logoSrc && !state.logoSrc.startsWith("data:")) {
       $("logo-url-input").value = state.logoSrc;
@@ -554,15 +570,36 @@
 
   $("btn-open-admin-login").addEventListener("click", () => { $("admin-token-input").value = ""; $("admin-modal").classList.add("open"); });
   $("btn-admin-cancel").addEventListener("click", () => $("admin-modal").classList.remove("open"));
-  $("btn-admin-confirm").addEventListener("click", () => {
-    if ($("admin-token-input").value.trim() === ADMIN_TOKEN) {
+
+  $("btn-admin-confirm").addEventListener("click", async () => {
+    const token = $("admin-token-input").value.trim();
+    const url = ($("gs-url")?.value || state.gsUrl || DEFAULT_GS_URL).trim();
+    if (!token) return alert("Masukkan token keselamatan.");
+    if (!url) return alert("URL Google Apps Script tiada.");
+
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "verify_admin",
+          token,
+          spreadsheetId: ($("gs-sheet-id")?.value || "1QehkcjuxufyxOU85xpAriSwbybscDYHeaL1CRxf9iHQ").trim()
+        })
+      });
+      const data = await res.json();
+      if (!data || !data.ok) {
+        addLog("Tidak Dikenali", "Gagal Login Admin", "Ditolak oleh Script Properties");
+        return alert(data?.message || "Token keselamatan tidak sah.");
+      }
+      adminTokenSession = token;
       session = { role: "admin", staffName: "Admin" };
       $("admin-modal").classList.remove("open");
-      addLog("Admin", "Login Token", "Berjaya masuk Mod Admin");
-      render(); toast("Mod Admin aktif.");
-    } else {
-      addLog("Tidak Dikenali", "Gagal Login Admin", "Token tidak sah");
-      alert("Token keselamatan tidak sah.");
+      addLog("Admin", "Login Token", "Disahkan melalui Script Properties");
+      render();
+      toast("Mod Admin aktif.");
+    } catch {
+      alert("Gagal mengesahkan token dengan Apps Script. Semak deployment & akses Web App.");
     }
   });
 
@@ -585,8 +622,21 @@
     render(); toast(`Selamat datang, ${found.name}`);
   });
 
-  $("btn-logout").addEventListener("click", () => { session = { role: null, staffName: "" }; render(); });
-  $("btn-refresh").addEventListener("click", () => { render(); toast("Jadual disegarkan."); });
+  $("btn-logout").addEventListener("click", () => {
+    session = { role: null, staffName: "" };
+    adminTokenSession = "";
+    render();
+  });
+
+  $("btn-refresh").addEventListener("click", async () => {
+    try {
+      await pullFromSheets();
+      toast("Data ditarik dari Google Sheets.");
+    } catch {
+      render();
+      toast("Jadual disegarkan (mod lokal).");
+    }
+  });
 
   $("btn-toggle-staff-gate").addEventListener("click", () => {
     state.staffLoginOpen = !state.staffLoginOpen;
@@ -670,16 +720,26 @@
   });
 
   $("btn-sync-sheets").addEventListener("click", async () => {
-    const url = $("gs-url").value.trim();
+    const url = ($("gs-url").value || DEFAULT_GS_URL).trim();
     state.gsUrl = url; save();
     if (!url) return alert("Masukkan URL Google Apps Script Web App terlebih dahulu.");
+    if (!adminTokenSession) return alert("Sila log masuk semula dengan token Admin.");
     try {
-      await fetch(url, {
-        method: "POST", mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ spreadsheetId: $("gs-sheet-id").value.trim(), tasks: state.tasks, staff: state.staff, logs: state.logs })
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "sync",
+          token: adminTokenSession,
+          spreadsheetId: $("gs-sheet-id").value.trim(),
+          tasks: state.tasks,
+          staff: state.staff,
+          logs: state.logs
+        })
       });
-      toast("Data dihantar ke Google Sheets.");
+      const data = await res.json();
+      if (!data || !data.ok) return alert(data?.message || "Gagal menyalin ke Google Sheets.");
+      toast("Data disalin ke Google Sheets.");
     } catch {
       alert("Gagal menghantar ke Google Sheets.");
     }
