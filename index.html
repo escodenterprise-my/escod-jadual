@@ -328,8 +328,7 @@
     logoSrc: DEFAULT_LOGO_SRC,
     staff: [{ name: "Ahmad Zairi", mykad: "850101081234", phone: "012-4765978", email: "escodenterprise@gmail.com" }],
     tasks: [
-      { id: "T-1", date: today(), time: "09:00", area: "Kuala Slim", service: "SPD & Pendawaian", client: "Kampung Jaya", staff: "Ahmad Zairi", maps: "Kampung Jaya, Kuala Slim", scope: "Pemeriksaan kotak agihan & SPD", status: "Sedang berjalan" },
-      { id: "T-2", date: today(), time: "14:30", area: "Slim River", service: "Aircond", client: "Pejabat Tapak", staff: "Ahmad Zairi", maps: "Slim River, Perak", scope: "Servis & cuci unit aircond", status: "Belum mula" }
+      { id: "T-179820638655", date: "2026-12-28", time: "", area: "Selangor", service: "Pindah barang", client: "I-mos", staff: "", maps: "Bandar Bukit Puchong", scope: "", status: "Belum mula" }
     ],
     logs: []
   };
@@ -465,8 +464,8 @@
     return `
       <div class="task-item ${t.status === "Selesai" ? "done" : t.status === "Sedang berjalan" ? "progress" : ""}" data-id="${esc(t.id)}">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <div><strong>${esc(t.client)}</strong> <span class="badge ${badge}">${esc(t.status)}</span></div>
-          <div style="font-size:12px;color:#475569;">${esc(t.date)}${t.time ? ` &bull; ${esc(t.time)}` : ""} &bull; ${esc(t.area || "-")} &bull; <strong>${esc(t.service || "-")}</strong></div>
+          <div><strong>${esc(t.client || "-")}</strong> <span class="badge ${badge}">${esc(t.status || "Belum mula")}</span></div>
+          <div style="font-size:12px;color:#475569;">${esc(t.date || "-")}${t.time ? ` &bull; ${esc(t.time)}` : ""} &bull; ${esc(t.area || "-")} &bull; <strong>${esc(t.service || "-")}</strong></div>
         </div>
         <div style="font-size:13px;margin-top:6px;">${esc(t.scope || "-")}</div>
         <div style="font-size:12px;color:#0369a1;margin-top:4px;">Staf: <strong>${esc(t.staff || "-")}</strong></div>
@@ -549,7 +548,7 @@
       });
     } else if (e.type === "click" && act === "edit" && session.role === "admin") {
       $("task-id").value = t.id; $("task-date").value = t.date; $("task-time").value = t.time || "";
-      $("task-area").value = t.area; $("task-service").value = t.service; $("task-status").value = t.status;
+      $("task-area").value = t.area; $("task-service").value = t.service; $("task-status").value = t.status || "Belum mula";
       $("task-client").value = t.client; $("task-staff").value = t.staff;
       $("task-maps").value = t.maps || ""; $("task-scope").value = t.scope || "";
       window.scrollTo({ top: 0, behavior: "smooth" });
