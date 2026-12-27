@@ -442,33 +442,22 @@
     const { spreadsheetId } = getSheetConfig();
     setSheetsStatus("Menyimpan...");
     try {
-      let data = await postToSheets({
+      const data = await postToSheets({
         action: "save_task",
         token: adminTokenSession || undefined,
         spreadsheetId,
         task: taskObj
       });
       if (!data || data.ok === false) {
-        data = await postToSheets({
-          action: "sync",
-          token: adminTokenSession || undefined,
-          spreadsheetId,
-          tasks: state.tasks,
-          staff: state.staff,
-          logs: state.logs,
-          staffLoginOpen: state.staffLoginOpen
-        });
-      }
-      if (!data || data.ok === false) {
-        setSheetsStatus("Gagal", true);
-        if (!silent) alert(data?.message || "Gagal menyimpan ke Google Sheets.");
+        setSheetsStatus("Gagal (Code.gs)", true);
+        if (!silent) alert(data?.message || "Gagal simpan ke Google Sheets. Semak Code.gs untuk save_task.");
         return false;
       }
       setSheetsStatus("Tersimpan");
       return true;
-    } catch {
+    } catch (err) {
       setSheetsStatus("Ralat Rangkaian", true);
-      if (!silent) alert("Gagal berhubung dengan Google Sheets.");
+      if (!silent) alert("Ralat sambungan ke Google Sheets: " + (err?.message || err));
       return false;
     }
   }
@@ -512,11 +501,18 @@
     try {
       const res = await fetch(`${url}?spreadsheetId=${encodeURIComponent(spreadsheetId)}&t=${Date.now()}`, { cache: "no-store" });
       const data = await res.json();
-      if (!data || !data.ok) throw new Error("Respon tidak sah");
+      if (!data || !data.ok) throw new Error(data?.message || "Respon tidak sah");
       if (typeof data.staffLoginOpen === "boolean") state.staffLoginOpen = data.staffLoginOpen;
-      if (Array.isArray(data.tasks)) state.tasks = data.tasks.map(normalizeTask);
+      if (Array.isArray(data.tasks) && data.tasks.length > 0) {
+        const remoteTasks = data.tasks.map(normalizeTask);
+        const mapById = new Map(remoteTasks.map(t => [t.id, t]));
+        state.tasks.forEach(localT => {
+          if (!mapById.has(localT.id)) mapById.set(localT.id, localT);
+        });
+        state.tasks = Array.from(mapById.values());
+      }
       if (Array.isArray(data.staff) && data.staff.length) state.staff = data.staff;
-      if (Array.isArray(data.logs)) state.logs = data.logs;
+      if (Array.isArray(data.logs) && data.logs.length) state.logs = data.logs;
       pruneLocalLogs();
       save();
       render();
@@ -719,10 +715,9 @@
     render();
     const ok = await saveTaskDirectToSheets(rec, false);
     if (ok) {
-      await pullFromSheets(true);
       toast("Tugasan terus masuk ke Google Sheets.");
     } else {
-      toast("Tugasan disimpan (lokal sahaja).");
+      toast("Tugasan disimpan di pelayar sahaja (semak Code.gs).");
     }
   });
 
