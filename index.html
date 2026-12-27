@@ -85,7 +85,6 @@
       <div>
         <strong>ESCOD ENTERPRISE</strong> <span style="color:#7dd3fc;">&bull; Jadual Tugasan</span><br>
         <small id="session-indicator" style="color:#cbd5e1;">Mod: Belum Log Masuk</small>
-        <small id="sheets-status" style="color:#7dd3fc;margin-left:8px;">Sheets: Sedia</small>
       </div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -315,7 +314,6 @@
 (function () {
   const DB_KEY = "escod_jadual_v2";
   const DEFAULT_GS_URL = "https://script.google.com/macros/s/AKfycbxvjGxz-Kzw7ZlrDtMTGgGjIBlSXbzSp18I1793Sy2DfVg8BmWivQXtskKP9kLwr6gf/exec";
-  const DEFAULT_SHEET_ID = "1QehkcjuxufyxOU85xpAriSwbybscDYHeaL1CRxf9iHQ";
   const DEFAULT_LOGO_SRC = "./New logo 2025.jpg";
   const LOG_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
   const today = () => new Date().toISOString().slice(0, 10);
@@ -329,7 +327,9 @@
     gsUrl: DEFAULT_GS_URL,
     logoSrc: DEFAULT_LOGO_SRC,
     staff: [{ name: "Ahmad Zairi", mykad: "850101081234", phone: "012-4765978", email: "escodenterprise@gmail.com" }],
-    tasks: [],
+    tasks: [
+      { id: "T-179820638655", date: "2026-12-28", time: "", area: "Selangor", service: "Pindah barang", client: "I-mos", staff: "", maps: "Bandar Bukit Puchong", scope: "", status: "Belum mula" }
+    ],
     logs: []
   };
   state.gsUrl = DEFAULT_GS_URL;
@@ -339,43 +339,6 @@
   let pendingConfirm = null;
 
   const save = () => localStorage.setItem(DB_KEY, JSON.stringify(state));
-
-  function setSheetsStatus(text, isErr = false) {
-    const el = $("sheets-status");
-    if (!el) return;
-    el.textContent = `Sheets: ${text}`;
-    el.style.color = isErr ? "#fca5a5" : "#7dd3fc";
-  }
-
-  function normDate(v) {
-    if (!v) return "";
-    const s = String(v).trim();
-    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-    const d = new Date(s);
-    return isNaN(d.getTime()) ? s : d.toISOString().slice(0, 10);
-  }
-
-  function normTime(v) {
-    if (!v) return "";
-    const s = String(v).trim();
-    const m = s.match(/(\d{1,2}:\d{2})/);
-    return m ? m[1].padStart(5, "0") : "";
-  }
-
-  function normalizeTask(t) {
-    return {
-      id: String(t.id || ("T-" + Date.now())),
-      date: normDate(t.date),
-      time: normTime(t.time),
-      area: String(t.area || "").trim(),
-      service: String(t.service || "").trim(),
-      client: String(t.client || "").trim(),
-      staff: String(t.staff || "").trim(),
-      maps: String(t.maps || "").trim(),
-      scope: String(t.scope || "").trim(),
-      status: ["Belum mula", "Sedang berjalan", "Selesai"].includes(t.status) ? t.status : "Belum mula"
-    };
-  }
 
   function parseLogTime(str) {
     if (!str) return NaN;
@@ -400,7 +363,7 @@
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2200);
   }
 
   function applyBrandLogo() {
@@ -418,111 +381,46 @@
     img.src = src;
   }
 
-  function getSheetConfig() {
-    const url = ($("gs-url")?.value || state.gsUrl || DEFAULT_GS_URL).trim();
-    const spreadsheetId = ($("gs-sheet-id")?.value || DEFAULT_SHEET_ID).trim();
-    state.gsUrl = url;
-    save();
-    return { url, spreadsheetId };
-  }
-
-  async function postToSheets(payload) {
-    const { url } = getSheetConfig();
-    if (!url) throw new Error("URL Apps Script kosong.");
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-    const text = await res.text();
-    try { return JSON.parse(text); } catch { return { ok: res.ok, raw: text }; }
-  }
-
-  async function saveTaskDirectToSheets(taskObj, silent = false) {
-    const { spreadsheetId } = getSheetConfig();
-    setSheetsStatus("Menyimpan...");
-    try {
-      const data = await postToSheets({
-        action: "save_task",
-        token: adminTokenSession || undefined,
-        spreadsheetId,
-        task: taskObj
-      });
-      if (!data || data.ok === false) {
-        setSheetsStatus("Gagal (Code.gs)", true);
-        if (!silent) alert(data?.message || "Gagal simpan ke Google Sheets. Semak Code.gs untuk save_task.");
-        return false;
-      }
-      setSheetsStatus("Tersimpan");
-      return true;
-    } catch (err) {
-      setSheetsStatus("Ralat Rangkaian", true);
-      if (!silent) alert("Ralat sambungan ke Google Sheets: " + (err?.message || err));
-      return false;
-    }
-  }
-
   async function syncToSheets(silent = false) {
-    const { url, spreadsheetId } = getSheetConfig();
-    if (!url) {
-      if (!silent) alert("Pastikan URL Apps Script diisi.");
+    const url = ($("gs-url")?.value || DEFAULT_GS_URL).trim();
+    state.gsUrl = url; save();
+    if (!url || !adminTokenSession) {
+      if (!silent) alert("Sila log masuk Admin dan pastikan URL Apps Script diisi.");
       return false;
     }
-    setSheetsStatus("Menyegerak...");
     try {
-      const data = await postToSheets({
-        action: "sync",
-        token: adminTokenSession || undefined,
-        spreadsheetId,
-        tasks: state.tasks,
-        staff: state.staff,
-        logs: state.logs,
-        staffLoginOpen: state.staffLoginOpen
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "sync",
+          token: adminTokenSession,
+          spreadsheetId: ($("gs-sheet-id")?.value || "1QehkcjuxufyxOU85xpAriSwbybscDYHeaL1CRxf9iHQ").trim(),
+          tasks: state.tasks, staff: state.staff, logs: state.logs
+        })
       });
-      if (!data || data.ok === false) {
-        setSheetsStatus("Gagal", true);
-        if (!silent) alert(data?.message || "Gagal menyalin ke Google Sheets.");
-        return false;
-      }
-      setSheetsStatus("Terselaras");
+      const data = await res.json();
+      if (!data || !data.ok) { if (!silent) alert(data?.message || "Gagal menyalin ke Google Sheets."); return false; }
       if (!silent) toast("Data disalin ke Google Sheets.");
       return true;
     } catch {
-      setSheetsStatus("Ralat Rangkaian", true);
       if (!silent) alert("Gagal menghantar ke Google Sheets.");
       return false;
     }
   }
 
-  async function pullFromSheets(silent = false) {
-    const { url, spreadsheetId } = getSheetConfig();
-    if (!url) return false;
-    setSheetsStatus("Menarik data...");
-    try {
-      const res = await fetch(`${url}?spreadsheetId=${encodeURIComponent(spreadsheetId)}&t=${Date.now()}`, { cache: "no-store" });
-      const data = await res.json();
-      if (!data || !data.ok) throw new Error(data?.message || "Respon tidak sah");
-      if (typeof data.staffLoginOpen === "boolean") state.staffLoginOpen = data.staffLoginOpen;
-      if (Array.isArray(data.tasks) && data.tasks.length > 0) {
-        const remoteTasks = data.tasks.map(normalizeTask);
-        const mapById = new Map(remoteTasks.map(t => [t.id, t]));
-        state.tasks.forEach(localT => {
-          if (!mapById.has(localT.id)) mapById.set(localT.id, localT);
-        });
-        state.tasks = Array.from(mapById.values());
-      }
-      if (Array.isArray(data.staff) && data.staff.length) state.staff = data.staff;
-      if (Array.isArray(data.logs) && data.logs.length) state.logs = data.logs;
-      pruneLocalLogs();
-      save();
-      render();
-      setSheetsStatus("Terselaras");
-      return true;
-    } catch {
-      setSheetsStatus("Mod Lokal", true);
-      if (!silent) toast("Jadual disegarkan (mod lokal).");
-      return false;
-    }
+  async function pullFromSheets() {
+    const url = ($("gs-url")?.value || state.gsUrl || DEFAULT_GS_URL).trim();
+    if (!url) return;
+    const sheetId = encodeURIComponent(($("gs-sheet-id")?.value || "1QehkcjuxufyxOU85xpAriSwbybscDYHeaL1CRxf9iHQ").trim());
+    const res = await fetch(`${url}?spreadsheetId=${sheetId}`, { cache: "no-store" });
+    const data = await res.json();
+    if (!data || !data.ok) throw new Error("Respon tidak sah");
+    if (typeof data.staffLoginOpen === "boolean") state.staffLoginOpen = data.staffLoginOpen;
+    if (Array.isArray(data.tasks) && data.tasks.length) state.tasks = data.tasks;
+    if (Array.isArray(data.staff) && data.staff.length) state.staff = data.staff;
+    if (Array.isArray(data.logs)) state.logs = data.logs;
+    pruneLocalLogs(); save(); render();
   }
 
   function openConfirm2(tag, title, desc, onOk) {
@@ -600,7 +498,7 @@
     $("staff-closed-alert").style.display = state.staffLoginOpen ? "none" : "block";
 
     const fDate = $("filter-date").value, fArea = ($("filter-area").value || "").toLowerCase().trim(), fStatus = $("filter-status").value, q = ($("filter-q").value || "").toLowerCase().trim();
-    const filtered = state.tasks.filter(t => (!fDate || normDate(t.date) === fDate) && (!fArea || String(t.area || "").toLowerCase().includes(fArea)) && (fStatus === "ALL" || t.status === fStatus) && (!q || [t.client, t.staff, t.area, t.service, t.scope, t.time].some(v => String(v || "").toLowerCase().includes(q))));
+    const filtered = state.tasks.filter(t => (!fDate || t.date === fDate) && (!fArea || String(t.area || "").toLowerCase().includes(fArea)) && (fStatus === "ALL" || t.status === fStatus) && (!q || [t.client, t.staff, t.area, t.service, t.scope, t.time].some(v => String(v || "").toLowerCase().includes(q))));
 
     $("st-total").textContent = filtered.length;
     $("st-pending").textContent = filtered.filter(t => t.status === "Belum mula").length;
@@ -641,24 +539,22 @@
     if (e.type === "change" && act === "set-status" && session.role === "admin") {
       const prev = t.status; t.status = e.target.value;
       if (prev !== "Selesai" && t.status === "Selesai") addLog("Admin", "Status → Selesai", `${t.id} (${t.client})`);
-      save(); render(); saveTaskDirectToSheets(t, true);
+      save(); render();
     } else if (e.type === "change" && act === "staff-status" && session.role === "staff") {
-      t.status = e.target.value; save(); render(); saveTaskDirectToSheets(t, true); toast("Status dikemas kini.");
+      t.status = e.target.value; save(); render(); toast("Status dikemas kini.");
     } else if (e.type === "click" && act === "mark-done" && session.role === "staff") {
       openConfirm2("STAF • 2 LANGKAH", "Tanda Tugasan Selesai", `${t.client} (${t.date})`, () => {
-        t.status = "Selesai"; addLog(`Staf: ${session.staffName}`, "Status → Selesai", `${t.id} (${t.client})`);
-        save(); render(); saveTaskDirectToSheets(t, true); toast("Ditanda Selesai.");
+        t.status = "Selesai"; addLog(`Staf: ${session.staffName}`, "Status → Selesai", `${t.id} (${t.client})`); save(); render(); toast("Ditanda Selesai.");
       });
     } else if (e.type === "click" && act === "edit" && session.role === "admin") {
-      $("task-id").value = t.id; $("task-date").value = normDate(t.date); $("task-time").value = normTime(t.time);
+      $("task-id").value = t.id; $("task-date").value = t.date; $("task-time").value = t.time || "";
       $("task-area").value = t.area; $("task-service").value = t.service; $("task-status").value = t.status || "Belum mula";
       $("task-client").value = t.client; $("task-staff").value = t.staff;
       $("task-maps").value = t.maps || ""; $("task-scope").value = t.scope || "";
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (e.type === "click" && act === "del" && session.role === "admin") {
       openConfirm2("PADAM • 2 LANGKAH", "Padam Tugasan", `${t.date} — ${t.client}`, () => {
-        state.tasks = state.tasks.filter(x => x.id !== t.id); addLog("Admin", "Padam Tugasan", `${t.id} (${t.client})`);
-        save(); render(); syncToSheets(true); toast("Tugasan dipadam.");
+        state.tasks = state.tasks.filter(x => x.id !== t.id); addLog("Admin", "Padam Tugasan", `${t.id} (${t.client})`); save(); render(); toast("Tugasan dipadam.");
       });
     }
   }
@@ -668,14 +564,14 @@
   $("btn-open-admin-login").addEventListener("click", () => { $("admin-token-input").value = ""; $("admin-modal").classList.add("open"); });
   $("btn-admin-cancel").addEventListener("click", () => $("admin-modal").classList.remove("open"));
   $("btn-admin-confirm").addEventListener("click", async () => {
-    const token = $("admin-token-input").value.trim(), { spreadsheetId } = getSheetConfig();
+    const token = $("admin-token-input").value.trim(), url = ($("gs-url")?.value || DEFAULT_GS_URL).trim();
     if (!token) return alert("Masukkan token keselamatan.");
     try {
-      const data = await postToSheets({ action: "verify_admin", token, spreadsheetId });
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "verify_admin", token, spreadsheetId: ($("gs-sheet-id")?.value || "1QehkcjuxufyxOU85xpAriSwbybscDYHeaL1CRxf9iHQ").trim() }) });
+      const data = await res.json();
       if (!data || !data.ok) { addLog("Tidak Dikenali", "Gagal Login Admin", "Ditolak oleh Script Properties"); return alert(data?.message || "Token keselamatan tidak sah."); }
       adminTokenSession = token; session = { role: "admin", staffName: "Admin" };
-      $("admin-modal").classList.remove("open"); addLog("Admin", "Login Token", "Disahkan melalui Script Properties");
-      render(); await pullFromSheets(true); toast("Mod Admin aktif.");
+      $("admin-modal").classList.remove("open"); addLog("Admin", "Login Token", "Disahkan melalui Script Properties"); render(); toast("Mod Admin aktif.");
     } catch { alert("Gagal mengesahkan token dengan Apps Script."); }
   });
 
@@ -684,13 +580,12 @@
     if (!state.staffLoginOpen) { addLog(name || "Staf", "Cubaan Login Ditolak", "Login staf ditutup oleh Admin"); return alert("Log masuk staf sedang ditutup oleh Admin. Sila hubungi Admin (012-4765978)."); }
     const found = state.staff.find(s => s.name.toLowerCase() === name.toLowerCase() && cleanId(s.mykad) === mykad);
     if (!found) { addLog(name || "Staf", "Gagal Login Staf", `MyKad: ${mykad || "-"}`); return alert("Nama penuh atau Nombor MyKad tidak sepadan dengan data staf."); }
-    session = { role: "staff", staffName: found.name }; addLog(`Staf: ${found.name}`, "Login Staf", "Berjaya melihat jadual");
-    render(); pullFromSheets(true); toast(`Selamat datang, ${found.name}`);
+    session = { role: "staff", staffName: found.name }; addLog(`Staf: ${found.name}`, "Login Staf", "Berjaya melihat jadual"); render(); toast(`Selamat datang, ${found.name}`);
   });
 
   $("btn-logout").addEventListener("click", () => { session = { role: null, staffName: "" }; adminTokenSession = ""; resetStaffForm(); render(); });
-  $("btn-refresh").addEventListener("click", async () => { const ok = await pullFromSheets(false); if (ok) toast("Data ditarik dari Google Sheets."); });
-  $("btn-toggle-staff-gate").addEventListener("click", () => { state.staffLoginOpen = !state.staffLoginOpen; addLog("Admin", "Kebenaran Login Staf", state.staffLoginOpen ? "DIBUKA" : "DITUTUP"); save(); render(); syncToSheets(true); });
+  $("btn-refresh").addEventListener("click", async () => { try { await pullFromSheets(); toast("Data ditarik dari Google Sheets."); } catch { render(); toast("Jadual disegarkan (mod lokal)."); } });
+  $("btn-toggle-staff-gate").addEventListener("click", () => { state.staffLoginOpen = !state.staffLoginOpen; addLog("Admin", "Kebenaran Login Staf", state.staffLoginOpen ? "DIBUKA" : "DITUTUP"); save(); render(); });
 
   $("btn-save-logo-url").addEventListener("click", () => { const url = ($("logo-url-input").value || "").trim(); if (!url) return alert("Masukkan URL gambar logo terlebih dahulu."); state.logoSrc = url; addLog("Admin", "Kemas Kini Logo", "URL logo disimpan"); save(); applyBrandLogo(); toast("URL logo dikemas kini."); });
   $("logo-file-input").addEventListener("change", e => {
@@ -702,23 +597,18 @@
   });
   $("btn-reset-logo").addEventListener("click", () => { state.logoSrc = DEFAULT_LOGO_SRC; $("logo-url-input").value = DEFAULT_LOGO_SRC; addLog("Admin", "Reset Logo", "Kembali ke New logo 2025.jpg"); save(); applyBrandLogo(); toast("Logo dikembalikan ke asal."); });
 
-  $("btn-save-task").addEventListener("click", async () => {
+  $("btn-save-task").addEventListener("click", () => {
     const date = $("task-date").value, time = $("task-time").value, area = $("task-area").value.trim(), service = $("task-service").value.trim(), client = $("task-client").value.trim();
     if (!date || !area || !service || !client) return alert("Sila isi Tarikh, Kawasan, Jenis Perkhidmatan, dan Pelanggan.");
     const id = $("task-id").value || ("T-" + Date.now());
-    const rec = normalizeTask({ id, date, time, area, service, status: $("task-status").value, client, staff: $("task-staff").value, maps: $("task-maps").value.trim(), scope: $("task-scope").value.trim() });
+    const rec = { id, date, time, area, service, status: $("task-status").value, client, staff: $("task-staff").value, maps: $("task-maps").value.trim(), scope: $("task-scope").value.trim() };
     const idx = state.tasks.findIndex(x => x.id === id);
     if (idx >= 0) state.tasks[idx] = rec; else state.tasks.unshift(rec);
     if (rec.status === "Selesai") addLog("Admin", "Status → Selesai", `${id} (${client})`);
-    $("task-id").value = "";
-    save();
-    render();
-    const ok = await saveTaskDirectToSheets(rec, false);
-    if (ok) {
-      toast("Tugasan terus masuk ke Google Sheets.");
-    } else {
-      toast("Tugasan disimpan di pelayar sahaja (semak Code.gs).");
-    }
+    $("task-id").value = ""; save(); render();
+    if (session.role === "admin" && adminTokenSession) {
+      syncToSheets(true).then(ok => toast(ok ? "Tugasan disimpan & disegerak ke Sheets." : "Tugasan disimpan (lokal)."));
+    } else { toast("Tugasan disimpan (lokal)."); }
   });
 
   $("btn-reset-task").addEventListener("click", () => { ["task-id","task-time","task-area","task-service","task-client","task-maps","task-scope"].forEach(id => $(id).value = ""); $("task-date").value = today(); $("task-status").value = "Belum mula"; });
@@ -736,7 +626,7 @@
       if (idx >= 0) state.staff[idx] = item; else state.staff.push(item);
       addLog("Admin", "Simpan Staf", `${name} (${mykad})`);
     }
-    resetStaffForm(); save(); render(); syncToSheets(true); toast("Data staf disimpan.");
+    resetStaffForm(); save(); render(); toast("Data staf disimpan.");
   });
 
   $("btn-cancel-edit-staff").addEventListener("click", resetStaffForm);
@@ -756,7 +646,7 @@
     const delIdx = e.target.dataset.delStaff;
     if (delIdx === undefined) return;
     state.staff.splice(Number(delIdx), 1);
-    resetStaffForm(); save(); render(); syncToSheets(true);
+    resetStaffForm(); save(); render();
   });
 
   $("btn-send-email").addEventListener("click", () => {
@@ -777,7 +667,6 @@
   ["filter-date","filter-area","filter-status","filter-q"].forEach(id => $(id).addEventListener("input", render));
   $("task-date").value = today();
   render();
-  pullFromSheets(true);
 })();
 </script>
 </body>
