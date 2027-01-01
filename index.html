@@ -38,6 +38,12 @@
   .btn-outline { background: #fff; color: var(--navy); border-color: var(--border); }
   .btn-danger { background: #fee2e2; color: var(--danger); border-color: #fecaca; }
   .btn-danger-solid { background: var(--danger); color: #fff; }
+  .bell-btn { position: relative; background: #1e293b; color: #fff; border-color: #475569; }
+  .bell-badge {
+    position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 999px; background: var(--danger); color: #fff; font-size: 11px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
   .stat { border-radius: 10px; padding: 12px; color: #fff; }
   .stat-total { background: linear-gradient(135deg, #0f172a, #334155); }
   .stat-pending { background: linear-gradient(135deg, #0284c7, #0369a1); }
@@ -52,20 +58,24 @@
   .task-item { border: 1px solid var(--soft); border-left: 5px solid var(--primary); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fff; }
   .task-item.done { border-left-color: var(--success); background: #f0fdf4; }
   .task-item.progress { border-left-color: var(--warning); }
+  .task-item.alert-soon { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,.2); }
   .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 6px; }
   .b-pending { background: #e0f2fe; color: #0369a1; }
   .b-progress { background: #fef3c7; color: #92400e; }
   .b-done { background: #dcfce7; color: #166534; }
+  .b-bell { background: #fee2e2; color: #991b1b; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { border: 1px solid var(--soft); padding: 8px; text-align: left; }
   th { background: #f8fafc; }
   .table-wrap { overflow-x: auto; }
   .modal { position: fixed; inset: 0; background: rgba(15,23,42,.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
   .modal.open { display: flex; }
-  .modal-box { background: #fff; border-radius: 12px; padding: 18px; max-width: 460px; width: 100%; }
+  .modal-box { background: #fff; border-radius: 12px; padding: 18px; max-width: 520px; width: 100%; max-height: 85vh; overflow-y: auto; }
   .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
   .pill-open { background: #dcfce7; color: #166534; }
   .pill-closed { background: #fee2e2; color: #991b1b; }
+  .alert-banner { background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; display: none; }
+  .alert-banner.show { display: block; }
   .toast { position: fixed; bottom: 16px; right: 16px; background: var(--navy); color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; opacity: 0; transform: translateY(8px); transition: .2s; z-index: 90; pointer-events: none; }
   .toast.show { opacity: 1; transform: translateY(0); }
   @media print { .no-print { display: none !important; } body { background: #fff; } }
@@ -88,6 +98,9 @@
       </div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button type="button" class="bell-btn" id="btn-bell" title="Loceng Pemberitahuan (2 jam sebelum jadual)">
+        Loceng <span class="bell-badge" id="bell-count">0</span>
+      </button>
       <button type="button" class="btn-outline" id="btn-refresh">Refresh</button>
       <button type="button" class="btn-primary" id="btn-open-admin-login">Admin (Token)</button>
       <button type="button" class="btn-danger" id="btn-logout" style="display:none;">Keluar</button>
@@ -96,9 +109,11 @@
 </header>
 
 <main class="wrap">
+  <div class="alert-banner no-print" id="bell-banner"></div>
+
   <section class="card no-print" id="staff-login-card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-      <h3 style="margin:0;">Log Masuk Staf (Lihat Jadual)</h3>
+      <h3 style="margin:0;">Log Masuk Staf (Lihat Jadual Aktif)</h3>
       <span id="staff-gate-pill" class="pill pill-open">Login Staf: DIBUKA</span>
     </div>
     <div id="staff-closed-alert" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px;border-radius:8px;margin-bottom:10px;font-size:13px;font-weight:700;">
@@ -114,27 +129,27 @@
   </section>
 
   <section class="card" id="guest-notice">
-    <strong>Akses Terhad:</strong> Sila log masuk sebagai <strong>Staf</strong> atau <strong>Admin</strong> untuk melihat statistik, carta, dan jadual tugasan lapangan.
+    <strong>Akses Terhad:</strong> Sila log masuk sebagai <strong>Staf</strong> atau <strong>Admin</strong> untuk melihat statistik, carta, dan jadual tugasan aktif.
   </section>
 
   <div id="private-dashboard" style="display:none;">
     <section class="card">
       <div class="grid-4">
-        <div class="stat stat-total"><div class="stat-l">JUMLAH TUGASAN</div><div class="stat-v" id="st-total">0</div></div>
+        <div class="stat stat-total"><div class="stat-l">TUGASAN AKTIF</div><div class="stat-v" id="st-total">0</div></div>
         <div class="stat stat-pending"><div class="stat-l">BELUM MULA</div><div class="stat-v" id="st-pending">0</div></div>
         <div class="stat stat-progress"><div class="stat-l">SEDANG BERJALAN</div><div class="stat-v" id="st-progress">0</div></div>
-        <div class="stat stat-done"><div class="stat-l">SELESAI</div><div class="stat-v" id="st-done">0</div></div>
+        <div class="stat stat-done"><div class="stat-l">ARKIB SELESAI (ADMIN)</div><div class="stat-v" id="st-done">0</div></div>
       </div>
     </section>
 
     <section class="card">
       <div class="grid-2">
         <div>
-          <h4 style="margin:0 0 8px;">Peratusan Mengikut Kawasan</h4>
+          <h4 style="margin:0 0 8px;">Peratusan Mengikut Kawasan (Aktif)</h4>
           <div class="chart-bars" id="chart-area"></div>
         </div>
         <div>
-          <h4 style="margin:0 0 8px;">Peratusan Mengikut Jenis Perkhidmatan</h4>
+          <h4 style="margin:0 0 8px;">Peratusan Mengikut Jenis Perkhidmatan (Aktif)</h4>
           <div class="chart-bars" id="chart-service"></div>
         </div>
       </div>
@@ -144,12 +159,11 @@
       <div class="grid-4">
         <div><label>Tarikh</label><input type="date" id="filter-date"></div>
         <div><label>Kawasan</label><input type="text" id="filter-area" placeholder="Contoh: Slim River, Kuala Slim"></div>
-        <div><label>Status</label>
+        <div><label>Status Aktif</label>
           <select id="filter-status">
-            <option value="ALL">Semua</option>
+            <option value="ALL">Semua Aktif</option>
             <option value="Belum mula">Belum mula</option>
             <option value="Sedang berjalan">Sedang berjalan</option>
-            <option value="Selesai">Selesai</option>
           </select>
         </div>
         <div><label>Carian</label><input type="text" id="filter-q" placeholder="Staf / Pelanggan / Perkhidmatan"></div>
@@ -195,7 +209,7 @@
       <input type="hidden" id="task-id">
       <div class="grid-5" style="margin-bottom:8px;">
         <div><label>Tarikh *</label><input type="date" id="task-date"></div>
-        <div><label>Masa</label><input type="time" id="task-time"></div>
+        <div><label>Masa (24 jam)</label><input type="time" id="task-time"></div>
         <div><label>Kawasan *</label><input type="text" id="task-area" placeholder="Kuala Slim / Slim River"></div>
         <div><label>Jenis Perkhidmatan *</label><input type="text" id="task-service" placeholder="Pendawaian / SPD / Aircond"></div>
         <div><label>Status</label>
@@ -219,7 +233,7 @@
     </div>
 
     <div class="card" style="background:#f8fafc;">
-      <h4 style="margin:0 0 8px;">E-mel Tugasan kepada Staf</h4>
+      <h4 style="margin:0 0 8px;">E-mel Tugasan Aktif kepada Staf</h4>
       <div class="grid-3">
         <div><label>Penerima</label>
           <select id="email-target">
@@ -255,26 +269,38 @@
     </div>
 
     <div class="card" style="background:#f0fdf4;">
-      <h4 style="margin:0 0 8px;">Arkib Tugasan Selesai (Edit / Padam 2 Langkah)</h4>
-      <div id="completed-list"></div>
-    </div>
-
-    <div class="card" style="background:#f8fafc;">
-      <h4 style="margin:0 0 8px;">Log Timestamp (Auto-padam &gt; 3 bulan)</h4>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Masa</th><th>Peranan / Staf</th><th>Tindakan</th><th>Butiran</th></tr></thead>
-          <tbody id="log-tbody"></tbody>
-        </table>
+      <h4 style="margin:0 0 8px;">Simpanan Tugasan Selesai (Arkib Admin)</h4>
+      <div class="grid-3" style="margin-bottom:10px;">
+        <div><label>Carian Nama (Pelanggan / Staf / Skop)</label><input type="text" id="archive-search-name" placeholder="Contoh: Cikgu man / Maisarah"></div>
+        <div><label>Carian Tarikh Selesai / Jadual</label><input type="date" id="archive-search-date"></div>
+        <div style="display:flex;align-items:flex-end;">
+          <button type="button" class="btn-outline" id="btn-clear-archive-filter" style="width:100%;">Reset Carian Arkib</button>
+        </div>
       </div>
+      <div id="completed-list"></div>
     </div>
   </section>
 
   <section class="card" id="task-section" style="display:none;">
-    <h3 style="margin:0 0 12px;">Senarai Jadual Tugasan</h3>
+    <h3 style="margin:0 0 12px;">Senarai Jadual Tugasan Aktif</h3>
     <div id="task-list"></div>
   </section>
 </main>
+
+<div class="modal" id="bell-modal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px;">Loceng Pemberitahuan (2 Jam Sebelum Jadual)</h3>
+    <p style="font-size:13px;color:#475569;margin-top:0;">Menyenaraikan tugasan aktif yang akan bermula dalam tempoh 2 jam (atau sudah melepasi masa).</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button type="button" class="btn-primary" id="btn-enable-notify">Aktifkan Notifikasi Pelayar</button>
+      <button type="button" class="btn-outline" id="btn-test-bell">Uji Bunyi Loceng</button>
+    </div>
+    <div id="bell-list"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+      <button type="button" class="btn-outline" id="btn-bell-close">Tutup</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal" id="admin-modal">
   <div class="modal-box">
@@ -312,27 +338,83 @@
 
 <script>
 (function () {
-  const DB_KEY = "escod_jadual_v2";
+  const DB_KEY = "escod_jadual_v3";
   const DEFAULT_GS_URL = "https://script.google.com/macros/s/AKfycbxvjGxz-Kzw7ZlrDtMTGgGjIBlSXbzSp18I1793Sy2DfVg8BmWivQXtskKP9kLwr6gf/exec";
   const DEFAULT_LOGO_SRC = "./New logo 2025.jpg";
-  const LOG_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+  const BELL_WINDOW_MS = 2 * 60 * 60 * 1000;
+  const MONTHS = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11 };
+
   const today = () => new Date().toISOString().slice(0, 10);
-  const nowStr = () => new Date().toLocaleString("ms-MY");
   const cleanId = s => String(s || "").replace(/\D/g, "");
   const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
   const $ = id => document.getElementById(id);
 
-  let state = JSON.parse(localStorage.getItem(DB_KEY) || "null") || {
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function normalizeDate(val) {
+    if (!val) return "";
+    const s = String(val).trim();
+    const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (iso) return `${iso[1]}-${pad2(iso[2])}-${pad2(iso[3])}`;
+    const dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (dmy) return `${dmy[3]}-${pad2(dmy[2])}-${pad2(dmy[1])}`;
+    const gmt = s.match(/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/);
+    if (gmt) {
+      const m = MONTHS[gmt[1].toLowerCase()];
+      if (m !== undefined) return `${gmt[3]}-${pad2(m + 1)}-${pad2(gmt[2])}`;
+    }
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    return s.slice(0, 10);
+  }
+
+  function normalizeTime(val) {
+    if (!val) return "";
+    const s = String(val).trim();
+    const hm = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+    if (hm) return `${pad2(hm[1])}:${hm[2]}`;
+    const gmtTime = s.match(/\b(\d{1,2}):(\d{2}):\d{2}\b/);
+    if (gmtTime) return `${pad2(gmtTime[1])}:${gmtTime[2]}`;
+    const d = new Date(s);
+    if (!isNaN(d.getTime()) && s.length > 8) return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    return "";
+  }
+
+  function normalizeTask(t) {
+    const date = normalizeDate(t.date);
+    const time = normalizeTime(t.time);
+    const status = t.status === "Selesai" ? "Selesai" : (t.status === "Sedang berjalan" ? "Sedang berjalan" : "Belum mula");
+    return {
+      id: String(t.id || ("T-" + Date.now())),
+      date,
+      time,
+      area: String(t.area || "").trim(),
+      service: String(t.service || "").trim(),
+      client: String(t.client || "").trim(),
+      staff: String(t.staff || "").trim(),
+      maps: String(t.maps || "").trim(),
+      scope: String(t.scope || "").trim(),
+      status,
+      completedAt: status === "Selesai" ? (normalizeDate(t.completedAt) || date || today()) : ""
+    };
+  }
+
+  const defaultState = {
     staffLoginOpen: true,
     gsUrl: DEFAULT_GS_URL,
     logoSrc: DEFAULT_LOGO_SRC,
     staff: [{ name: "Ahmad Zairi", mykad: "850101081234", phone: "012-4765978", email: "escodenterprise@gmail.com" }],
     tasks: [
-      { id: "T-179820638655", date: "2026-12-28", time: "", area: "Selangor", service: "Pindah barang", client: "I-mos", staff: "", maps: "Bandar Bukit Puchong", scope: "", status: "Belum mula" }
+      { id: "T-1798780815018", date: "2027-01-05", time: "09:00", area: "Slim River", service: "Elektrik", client: "Cikgu man", staff: "", maps: "Slim River", scope: "", status: "Belum mula", completedAt: "" },
+      { id: "T-1798211403086", date: "2027-01-01", time: "09:00", area: "Tanjong malim", service: "Wiring", client: "Muhammad Hanafee", staff: "", maps: "Tanjong Malim", scope: "", status: "Belum mula", completedAt: "" }
     ],
-    logs: []
+    notifiedKeys: []
   };
-  state.gsUrl = DEFAULT_GS_URL;
+
+  let state = JSON.parse(localStorage.getItem(DB_KEY) || "null") || defaultState;
+  state.gsUrl = (state.gsUrl || DEFAULT_GS_URL).trim();
+  state.tasks = Array.isArray(state.tasks) ? state.tasks.map(normalizeTask) : defaultState.tasks;
+  state.notifiedKeys = Array.isArray(state.notifiedKeys) ? state.notifiedKeys : [];
 
   let session = { role: null, staffName: "" };
   let adminTokenSession = "";
@@ -340,30 +422,79 @@
 
   const save = () => localStorage.setItem(DB_KEY, JSON.stringify(state));
 
-  function parseLogTime(str) {
-    if (!str) return NaN;
-    const m = String(str).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:,\s*(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
-    if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)).getTime();
-    const d = new Date(str);
-    return isNaN(d.getTime()) ? NaN : d.getTime();
-  }
-
-  function pruneLocalLogs() {
-    const cutoff = Date.now() - LOG_RETENTION_MS;
-    state.logs = (state.logs || []).filter(l => {
-      const ms = parseLogTime(l && l.time);
-      return isNaN(ms) ? true : ms >= cutoff;
-    });
-  }
-
-  const addLog = (role, action, detail) => { state.logs.unshift({ time: nowStr(), role, action, detail }); pruneLocalLogs(); save(); };
-
   function toast(msg) {
     const el = $("toast");
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function playBellSound() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.95);
+    } catch {}
+  }
+
+  function getUpcomingBellTasks() {
+    const now = Date.now();
+    return state.tasks
+      .filter(t => t.status !== "Selesai" && t.date && t.time)
+      .map(t => {
+        const [y, m, d] = t.date.split("-").map(Number);
+        const [hh, mm] = t.time.split(":").map(Number);
+        const targetMs = new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0).getTime();
+        const diffMs = targetMs - now;
+        return { task: t, targetMs, diffMs };
+      })
+      .filter(item => !isNaN(item.targetMs) && item.diffMs <= BELL_WINDOW_MS && item.diffMs >= -30 * 60 * 1000)
+      .sort((a, b) => a.targetMs - b.targetMs);
+  }
+
+  function checkBellAlerts(playIfNew = true) {
+    const alerts = getUpcomingBellTasks();
+    $("bell-count").textContent = String(alerts.length);
+    const banner = $("bell-banner");
+    if (!alerts.length) {
+      banner.classList.remove("show");
+      banner.innerHTML = "";
+      return;
+    }
+    const lines = alerts.map(({ task, diffMs }) => {
+      const mins = Math.round(diffMs / 60000);
+      const label = mins >= 0 ? `dalam ${mins} minit` : `lewat ${Math.abs(mins)} minit`;
+      return `<strong>${esc(task.client)}</strong> (${esc(task.date)} ${esc(task.time)} &bull; ${esc(task.area)}) &mdash; <em>${label}</em>`;
+    });
+    banner.innerHTML = `<strong>Loceng 2 Jam:</strong> ${lines.join(" | ")}`;
+    banner.classList.add("show");
+
+    let triggeredNew = false;
+    alerts.forEach(({ task }) => {
+      const key = `${task.id}_${task.date}_${task.time}`;
+      if (!state.notifiedKeys.includes(key)) {
+        state.notifiedKeys.push(key);
+        triggeredNew = true;
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          new Notification("ESCOD ENTERPRISE - Peringatan Tugasan", {
+            body: `${task.client} (${task.area}) pada ${task.date} ${task.time}`
+          });
+        }
+      }
+    });
+    if (triggeredNew) {
+      save();
+      if (playIfNew) playBellSound();
+    }
   }
 
   function applyBrandLogo() {
@@ -382,7 +513,7 @@
   }
 
   async function syncToSheets(silent = false) {
-    const url = ($("gs-url")?.value || DEFAULT_GS_URL).trim();
+    const url = ($("gs-url")?.value || state.gsUrl || DEFAULT_GS_URL).trim();
     state.gsUrl = url; save();
     if (!url || !adminTokenSession) {
       if (!silent) alert("Sila log masuk Admin dan pastikan URL Apps Script diisi.");
@@ -396,7 +527,8 @@
           action: "sync",
           token: adminTokenSession,
           spreadsheetId: ($("gs-sheet-id")?.value || "1QehkcjuxufyxOU85xpAriSwbybscDYHeaL1CRxf9iHQ").trim(),
-          tasks: state.tasks, staff: state.staff, logs: state.logs
+          tasks: state.tasks,
+          staff: state.staff
         })
       });
       const data = await res.json();
@@ -417,10 +549,9 @@
     const data = await res.json();
     if (!data || !data.ok) throw new Error("Respon tidak sah");
     if (typeof data.staffLoginOpen === "boolean") state.staffLoginOpen = data.staffLoginOpen;
-    if (Array.isArray(data.tasks) && data.tasks.length) state.tasks = data.tasks;
+    if (Array.isArray(data.tasks) && data.tasks.length) state.tasks = data.tasks.map(normalizeTask);
     if (Array.isArray(data.staff) && data.staff.length) state.staff = data.staff;
-    if (Array.isArray(data.logs)) state.logs = data.logs;
-    pruneLocalLogs(); save(); render();
+    save(); render();
   }
 
   function openConfirm2(tag, title, desc, onOk) {
@@ -448,41 +579,63 @@
     }).join("");
   }
 
-  function renderTaskCard(t) {
+  function renderTaskCard(t, isArchive = false) {
     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.maps || t.area || t.client)}`;
     const waText = encodeURIComponent(`*ESCOD ENTERPRISE*\nTarikh: ${t.date}\nMasa: ${t.time || "-"}\nKawasan: ${t.area}\nPerkhidmatan: ${t.service}\nPelanggan: ${t.client}\nStaf: ${t.staff || "-"}\nStatus: ${t.status}\nSkop: ${t.scope || "-"}`);
     const badge = t.status === "Selesai" ? "b-done" : t.status === "Sedang berjalan" ? "b-progress" : "b-pending";
-    const canOperate = session.role === "admin" || session.role === "staff";
-    let statusControls = "";
+    const upcomingSet = new Set(getUpcomingBellTasks().map(x => x.task.id));
+    const isSoon = !isArchive && upcomingSet.has(t.id);
+
+    let controls = "";
     if (session.role === "admin") {
-      statusControls = `<select data-act="set-status" style="max-width:170px;min-height:34px;">${["Belum mula","Sedang berjalan","Selesai"].map(s => `<option ${t.status===s?"selected":""}>${s}</option>`).join("")}</select>`;
+      if (isArchive) {
+        controls = `
+          <button type="button" class="btn-warning" data-act="restore">Panggil Semula (Aktif)</button>
+          <button type="button" class="btn-primary" data-act="edit">Edit</button>
+          <button type="button" class="btn-danger" data-act="del">Padam</button>`;
+      } else {
+        controls = `
+          <select data-act="set-status" style="max-width:170px;min-height:34px;">${["Belum mula","Sedang berjalan","Selesai"].map(s => `<option ${t.status===s?"selected":""}>${s}</option>`).join("")}</select>
+          <button type="button" class="btn-primary" data-act="edit">Edit</button>
+          <button type="button" class="btn-danger" data-act="del">Padam</button>`;
+      }
     } else if (session.role === "staff") {
-      statusControls = t.status !== "Selesai"
-        ? `<select data-act="staff-status" style="max-width:170px;min-height:34px;"><option value="Belum mula" ${t.status==="Belum mula"?"selected":""}>Belum mula</option><option value="Sedang berjalan" ${t.status==="Sedang berjalan"?"selected":""}>Sedang berjalan</option></select><button type="button" class="btn-success" data-act="mark-done">Tanda Selesai (2x)</button>`
-        : `<span class="badge b-done">Selesai</span>`;
+      controls = `
+        <select data-act="staff-status" style="max-width:170px;min-height:34px;">
+          <option value="Belum mula" ${t.status==="Belum mula"?"selected":""}>Belum mula</option>
+          <option value="Sedang berjalan" ${t.status==="Sedang berjalan"?"selected":""}>Sedang berjalan</option>
+        </select>
+        <button type="button" class="btn-success" data-act="mark-done">Tanda Selesai (2x)</button>`;
     }
+
     return `
-      <div class="task-item ${t.status === "Selesai" ? "done" : t.status === "Sedang berjalan" ? "progress" : ""}" data-id="${esc(t.id)}">
+      <div class="task-item ${t.status === "Selesai" ? "done" : t.status === "Sedang berjalan" ? "progress" : ""} ${isSoon ? "alert-soon" : ""}" data-id="${esc(t.id)}">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <div><strong>${esc(t.client || "-")}</strong> <span class="badge ${badge}">${esc(t.status || "Belum mula")}</span></div>
-          <div style="font-size:12px;color:#475569;">${esc(t.date || "-")}${t.time ? ` &bull; ${esc(t.time)}` : ""} &bull; ${esc(t.area || "-")} &bull; <strong>${esc(t.service || "-")}</strong></div>
+          <div>
+            <strong>${esc(t.client || "-")}</strong>
+            <span class="badge ${badge}">${esc(t.status || "Belum mula")}</span>
+            ${isSoon ? `<span class="badge b-bell">Loceng &le; 2 Jam</span>` : ""}
+          </div>
+          <div style="font-size:12px;color:#475569;">
+            ${esc(t.date || "-")}${t.time ? ` &bull; ${esc(t.time)}` : ""} &bull; ${esc(t.area || "-")} &bull; <strong>${esc(t.service || "-")}</strong>
+            ${isArchive && t.completedAt ? ` &bull; Selesai: ${esc(t.completedAt)}` : ""}
+          </div>
         </div>
         <div style="font-size:13px;margin-top:6px;">${esc(t.scope || "-")}</div>
         <div style="font-size:12px;color:#0369a1;margin-top:4px;">Staf: <strong>${esc(t.staff || "-")}</strong></div>
         <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;">
-          ${canOperate ? statusControls : `<small style="color:#64748b;">Log masuk untuk kemas kini status.</small>`}
+          ${controls}
           <a class="btn-link btn-outline" target="_blank" rel="noopener" href="${mapsUrl}">Maps</a>
           <a class="btn-link btn-success" target="_blank" rel="noopener" href="https://wa.me/?text=${waText}">WhatsApp</a>
-          ${session.role === "admin" ? `<button type="button" class="btn-primary" data-act="edit">Edit</button><button type="button" class="btn-danger" data-act="del">Padam</button>` : ""}
         </div>
       </div>`;
   }
 
   function render() {
-    pruneLocalLogs();
     applyBrandLogo();
     const isAdmin = session.role === "admin", isStaff = session.role === "staff";
     const isLoggedIn = isAdmin || isStaff;
+
     $("session-indicator").textContent = isAdmin ? "Mod: Admin" : isStaff ? `Mod: Staf (${session.staffName})` : "Mod: Belum Log Masuk";
     $("btn-logout").style.display = isLoggedIn ? "inline-flex" : "none";
     $("staff-login-card").style.display = isAdmin ? "none" : "block";
@@ -497,20 +650,38 @@
     $("staff-gate-pill").textContent = state.staffLoginOpen ? "Login Staf: DIBUKA" : "Login Staf: DITUTUP";
     $("staff-closed-alert").style.display = state.staffLoginOpen ? "none" : "block";
 
-    const fDate = $("filter-date").value, fArea = ($("filter-area").value || "").toLowerCase().trim(), fStatus = $("filter-status").value, q = ($("filter-q").value || "").toLowerCase().trim();
-    const filtered = state.tasks.filter(t => (!fDate || t.date === fDate) && (!fArea || String(t.area || "").toLowerCase().includes(fArea)) && (fStatus === "ALL" || t.status === fStatus) && (!q || [t.client, t.staff, t.area, t.service, t.scope, t.time].some(v => String(v || "").toLowerCase().includes(q))));
+    // Tugasan selesai TIDAK kelihatan pada login Staf dan senarai aktif
+    const activeTasks = state.tasks.filter(t => t.status !== "Selesai");
+    const completedTasks = state.tasks.filter(t => t.status === "Selesai");
 
-    $("st-total").textContent = filtered.length;
-    $("st-pending").textContent = filtered.filter(t => t.status === "Belum mula").length;
-    $("st-progress").textContent = filtered.filter(t => t.status === "Sedang berjalan").length;
-    $("st-done").textContent = filtered.filter(t => t.status === "Selesai").length;
+    const fDate = normalizeDate($("filter-date").value);
+    const fArea = ($("filter-area").value || "").toLowerCase().trim();
+    const fStatus = $("filter-status").value;
+    const q = ($("filter-q").value || "").toLowerCase().trim();
+
+    const filteredActive = activeTasks.filter(t =>
+      (!fDate || t.date === fDate) &&
+      (!fArea || String(t.area || "").toLowerCase().includes(fArea)) &&
+      (fStatus === "ALL" || t.status === fStatus) &&
+      (!q || [t.client, t.staff, t.area, t.service, t.scope, t.time].some(v => String(v || "").toLowerCase().includes(q)))
+    );
+
+    $("st-total").textContent = filteredActive.length;
+    $("st-pending").textContent = filteredActive.filter(t => t.status === "Belum mula").length;
+    $("st-progress").textContent = filteredActive.filter(t => t.status === "Sedang berjalan").length;
+    $("st-done").textContent = completedTasks.length;
 
     const areaMap = {}, srvMap = {};
-    filtered.forEach(t => { areaMap[t.area || "Lain-lain"] = (areaMap[t.area || "Lain-lain"] || 0) + 1; srvMap[t.service || "Lain-lain"] = (srvMap[t.service || "Lain-lain"] || 0) + 1; });
+    filteredActive.forEach(t => {
+      areaMap[t.area || "Lain-lain"] = (areaMap[t.area || "Lain-lain"] || 0) + 1;
+      srvMap[t.service || "Lain-lain"] = (srvMap[t.service || "Lain-lain"] || 0) + 1;
+    });
     renderBars("chart-area", areaMap, ["#0284c7","#059669","#d97706","#7c3aed","#e11d48"]);
     renderBars("chart-service", srvMap, ["#0f766e","#2563eb","#ea580c","#9333ea","#16a34a"]);
 
-    $("task-list").innerHTML = filtered.length ? filtered.map(renderTaskCard).join("") : '<p style="color:#64748b;">Tiada tugasan sepadan.</p>';
+    $("task-list").innerHTML = filteredActive.length
+      ? filteredActive.map(t => renderTaskCard(t, false)).join("")
+      : '<p style="color:#64748b;">Tiada tugasan aktif sepadan.</p>';
 
     const staffOpts = state.staff.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join("");
     $("task-staff").innerHTML = `<option value="">-- Pilih Staf --</option>${staffOpts}`;
@@ -525,9 +696,18 @@
         </td>
       </tr>`).join("");
 
-    const completed = state.tasks.filter(t => t.status === "Selesai");
-    $("completed-list").innerHTML = completed.length ? completed.map(renderTaskCard).join("") : '<small style="color:#64748b;">Belum ada tugasan selesai.</small>';
-    $("log-tbody").innerHTML = state.logs.slice(0, 50).map(l => `<tr><td>${esc(l.time)}</td><td>${esc(l.role)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join("");
+    // Carian arkib tugasan selesai (nama & tarikh) untuk Admin
+    const arcName = ($("archive-search-name")?.value || "").toLowerCase().trim();
+    const arcDate = normalizeDate($("archive-search-date")?.value || "");
+    const filteredCompleted = completedTasks.filter(t =>
+      (!arcName || [t.client, t.staff, t.area, t.service, t.scope].some(v => String(v || "").toLowerCase().includes(arcName))) &&
+      (!arcDate || t.completedAt === arcDate || t.date === arcDate)
+    );
+    $("completed-list").innerHTML = filteredCompleted.length
+      ? filteredCompleted.map(t => renderTaskCard(t, true)).join("")
+      : '<small style="color:#64748b;">Tiada tugasan selesai sepadan dengan carian.</small>';
+
+    checkBellAlerts(false);
   }
 
   function handleTaskEvent(e) {
@@ -536,75 +716,121 @@
     const t = state.tasks.find(x => x.id === card.dataset.id);
     if (!t) return;
     const act = e.target.dataset.act;
+
     if (e.type === "change" && act === "set-status" && session.role === "admin") {
-      const prev = t.status; t.status = e.target.value;
-      if (prev !== "Selesai" && t.status === "Selesai") addLog("Admin", "Status → Selesai", `${t.id} (${t.client})`);
+      t.status = e.target.value;
+      if (t.status === "Selesai") t.completedAt = today();
       save(); render();
+      if (t.status === "Selesai") toast("Dipindahkan ke Simpanan Tugasan Selesai.");
     } else if (e.type === "change" && act === "staff-status" && session.role === "staff") {
       t.status = e.target.value; save(); render(); toast("Status dikemas kini.");
     } else if (e.type === "click" && act === "mark-done" && session.role === "staff") {
-      openConfirm2("STAF • 2 LANGKAH", "Tanda Tugasan Selesai", `${t.client} (${t.date})`, () => {
-        t.status = "Selesai"; addLog(`Staf: ${session.staffName}`, "Status → Selesai", `${t.id} (${t.client})`); save(); render(); toast("Ditanda Selesai.");
+      openConfirm2("STAF • 2 LANGKAH", "Tanda Tugasan Selesai", `${t.client} (${t.date}) akan disembunyikan daripada senarai staf & dipindahkan ke arkib Admin.`, () => {
+        t.status = "Selesai"; t.completedAt = today();
+        save(); render(); toast("Tugasan selesai & diarkibkan.");
       });
+    } else if (e.type === "click" && act === "restore" && session.role === "admin") {
+      t.status = "Belum mula"; t.completedAt = "";
+      save(); render(); toast("Tugasan dipanggil semula ke senarai aktif.");
     } else if (e.type === "click" && act === "edit" && session.role === "admin") {
-      $("task-id").value = t.id; $("task-date").value = t.date; $("task-time").value = t.time || "";
-      $("task-area").value = t.area; $("task-service").value = t.service; $("task-status").value = t.status || "Belum mula";
+      $("task-id").value = t.id;
+      $("task-date").value = normalizeDate(t.date);
+      $("task-time").value = normalizeTime(t.time);
+      $("task-area").value = t.area; $("task-service").value = t.service;
+      $("task-status").value = t.status || "Belum mula";
       $("task-client").value = t.client; $("task-staff").value = t.staff;
       $("task-maps").value = t.maps || ""; $("task-scope").value = t.scope || "";
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (e.type === "click" && act === "del" && session.role === "admin") {
       openConfirm2("PADAM • 2 LANGKAH", "Padam Tugasan", `${t.date} — ${t.client}`, () => {
-        state.tasks = state.tasks.filter(x => x.id !== t.id); addLog("Admin", "Padam Tugasan", `${t.id} (${t.client})`); save(); render(); toast("Tugasan dipadam.");
+        state.tasks = state.tasks.filter(x => x.id !== t.id);
+        save(); render(); toast("Tugasan dipadam.");
       });
     }
   }
 
-  ["click", "change"].forEach(ev => { $("task-list").addEventListener(ev, handleTaskEvent); $("completed-list").addEventListener(ev, handleTaskEvent); });
+  ["click", "change"].forEach(ev => {
+    $("task-list").addEventListener(ev, handleTaskEvent);
+    $("completed-list").addEventListener(ev, handleTaskEvent);
+  });
 
+  // Loceng modal
+  $("btn-bell").addEventListener("click", () => {
+    const alerts = getUpcomingBellTasks();
+    $("bell-list").innerHTML = alerts.length
+      ? alerts.map(({ task, diffMs }) => {
+          const mins = Math.round(diffMs / 60000);
+          return `<div class="task-item alert-soon"><strong>${esc(task.client)}</strong> &bull; ${esc(task.date)} ${esc(task.time)}<br><small>${esc(task.area)} &bull; ${esc(task.service)} (${mins >= 0 ? `dalam ${mins} minit` : `lewat ${Math.abs(mins)} minit`})</small></div>`;
+        }).join("")
+      : '<p style="color:#64748b;">Tiada tugasan dalam tetingkap 2 jam akan datang.</p>';
+    $("bell-modal").classList.add("open");
+  });
+  $("btn-bell-close").addEventListener("click", () => $("bell-modal").classList.remove("open"));
+  $("btn-test-bell").addEventListener("click", () => { playBellSound(); toast("Bunyi loceng diuji."); });
+  $("btn-enable-notify").addEventListener("click", async () => {
+    if (typeof Notification === "undefined") return alert("Pelayar ini tidak menyokong notifikasi.");
+    const perm = await Notification.requestPermission();
+    toast(perm === "granted" ? "Notifikasi pelayar diaktifkan." : "Kebenaran notifikasi tidak diberikan.");
+  });
+
+  // Admin login
   $("btn-open-admin-login").addEventListener("click", () => { $("admin-token-input").value = ""; $("admin-modal").classList.add("open"); });
   $("btn-admin-cancel").addEventListener("click", () => $("admin-modal").classList.remove("open"));
   $("btn-admin-confirm").addEventListener("click", async () => {
     const token = $("admin-token-input").value.trim(), url = ($("gs-url")?.value || DEFAULT_GS_URL).trim();
     if (!token) return alert("Masukkan token keselamatan.");
     try {
-      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "verify_admin", token, spreadsheetId: ($("gs-sheet-id")?.value || "1QehkcjuxufyxOU85xpAriSwbybscDYHeaL1CRxf9iHQ").trim() }) });
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "verify_admin", token, spreadsheetId: ($("gs-sheet-id")?.value || "1QehkcjuxufyxOU85xpAriSwbybscDYHeaL1CRxf9iHQ").trim() })
+      });
       const data = await res.json();
-      if (!data || !data.ok) { addLog("Tidak Dikenali", "Gagal Login Admin", "Ditolak oleh Script Properties"); return alert(data?.message || "Token keselamatan tidak sah."); }
+      if (!data || !data.ok) return alert(data?.message || "Token keselamatan tidak sah.");
       adminTokenSession = token; session = { role: "admin", staffName: "Admin" };
-      $("admin-modal").classList.remove("open"); addLog("Admin", "Login Token", "Disahkan melalui Script Properties"); render(); toast("Mod Admin aktif.");
+      $("admin-modal").classList.remove("open"); render(); toast("Mod Admin aktif.");
     } catch { alert("Gagal mengesahkan token dengan Apps Script."); }
   });
 
+  // Staff login
   $("btn-staff-login").addEventListener("click", () => {
     const name = $("staff-login-name").value.trim(), mykad = cleanId($("staff-login-mykad").value);
-    if (!state.staffLoginOpen) { addLog(name || "Staf", "Cubaan Login Ditolak", "Login staf ditutup oleh Admin"); return alert("Log masuk staf sedang ditutup oleh Admin. Sila hubungi Admin (012-4765978)."); }
+    if (!state.staffLoginOpen) return alert("Log masuk staf sedang ditutup oleh Admin. Sila hubungi Admin (012-4765978).");
     const found = state.staff.find(s => s.name.toLowerCase() === name.toLowerCase() && cleanId(s.mykad) === mykad);
-    if (!found) { addLog(name || "Staf", "Gagal Login Staf", `MyKad: ${mykad || "-"}`); return alert("Nama penuh atau Nombor MyKad tidak sepadan dengan data staf."); }
-    session = { role: "staff", staffName: found.name }; addLog(`Staf: ${found.name}`, "Login Staf", "Berjaya melihat jadual"); render(); toast(`Selamat datang, ${found.name}`);
+    if (!found) return alert("Nama penuh atau Nombor MyKad tidak sepadan dengan data staf.");
+    session = { role: "staff", staffName: found.name }; render(); toast(`Selamat datang, ${found.name}`);
   });
 
   $("btn-logout").addEventListener("click", () => { session = { role: null, staffName: "" }; adminTokenSession = ""; resetStaffForm(); render(); });
   $("btn-refresh").addEventListener("click", async () => { try { await pullFromSheets(); toast("Data ditarik dari Google Sheets."); } catch { render(); toast("Jadual disegarkan (mod lokal)."); } });
-  $("btn-toggle-staff-gate").addEventListener("click", () => { state.staffLoginOpen = !state.staffLoginOpen; addLog("Admin", "Kebenaran Login Staf", state.staffLoginOpen ? "DIBUKA" : "DITUTUP"); save(); render(); });
+  $("btn-toggle-staff-gate").addEventListener("click", () => { state.staffLoginOpen = !state.staffLoginOpen; save(); render(); });
 
-  $("btn-save-logo-url").addEventListener("click", () => { const url = ($("logo-url-input").value || "").trim(); if (!url) return alert("Masukkan URL gambar logo terlebih dahulu."); state.logoSrc = url; addLog("Admin", "Kemas Kini Logo", "URL logo disimpan"); save(); applyBrandLogo(); toast("URL logo dikemas kini."); });
+  $("btn-save-logo-url").addEventListener("click", () => { const url = ($("logo-url-input").value || "").trim(); if (!url) return alert("Masukkan URL gambar logo terlebih dahulu."); state.logoSrc = url; save(); applyBrandLogo(); toast("URL logo dikemas kini."); });
   $("logo-file-input").addEventListener("change", e => {
     const file = e.target.files?.[0]; if (!file) return;
     if (file.size > 1.5 * 1024 * 1024) { e.target.value = ""; return alert("Saiz fail terlalu besar (had ~1.5MB untuk localStorage)."); }
     const reader = new FileReader();
-    reader.onload = () => { state.logoSrc = String(reader.result || ""); $("logo-url-input").value = ""; addLog("Admin", "Kemas Kini Logo", `Fail dimuat naik: ${file.name}`); save(); applyBrandLogo(); toast("Logo berjaya dimuat naik."); };
+    reader.onload = () => { state.logoSrc = String(reader.result || ""); $("logo-url-input").value = ""; save(); applyBrandLogo(); toast("Logo berjaya dimuat naik."); };
     reader.readAsDataURL(file); e.target.value = "";
   });
-  $("btn-reset-logo").addEventListener("click", () => { state.logoSrc = DEFAULT_LOGO_SRC; $("logo-url-input").value = DEFAULT_LOGO_SRC; addLog("Admin", "Reset Logo", "Kembali ke New logo 2025.jpg"); save(); applyBrandLogo(); toast("Logo dikembalikan ke asal."); });
+  $("btn-reset-logo").addEventListener("click", () => { state.logoSrc = DEFAULT_LOGO_SRC; $("logo-url-input").value = DEFAULT_LOGO_SRC; save(); applyBrandLogo(); toast("Logo dikembalikan ke asal."); });
 
   $("btn-save-task").addEventListener("click", () => {
-    const date = $("task-date").value, time = $("task-time").value, area = $("task-area").value.trim(), service = $("task-service").value.trim(), client = $("task-client").value.trim();
+    const date = normalizeDate($("task-date").value);
+    const time = normalizeTime($("task-time").value);
+    const area = $("task-area").value.trim(), service = $("task-service").value.trim(), client = $("task-client").value.trim();
     if (!date || !area || !service || !client) return alert("Sila isi Tarikh, Kawasan, Jenis Perkhidmatan, dan Pelanggan.");
     const id = $("task-id").value || ("T-" + Date.now());
-    const rec = { id, date, time, area, service, status: $("task-status").value, client, staff: $("task-staff").value, maps: $("task-maps").value.trim(), scope: $("task-scope").value.trim() };
+    const status = $("task-status").value;
+    const rec = normalizeTask({
+      id, date, time, area, service, status,
+      client, staff: $("task-staff").value,
+      maps: $("task-maps").value.trim(),
+      scope: $("task-scope").value.trim(),
+      completedAt: status === "Selesai" ? today() : ""
+    });
     const idx = state.tasks.findIndex(x => x.id === id);
     if (idx >= 0) state.tasks[idx] = rec; else state.tasks.unshift(rec);
-    if (rec.status === "Selesai") addLog("Admin", "Status → Selesai", `${id} (${client})`);
     $("task-id").value = ""; save(); render();
     if (session.role === "admin" && adminTokenSession) {
       syncToSheets(true).then(ok => toast(ok ? "Tugasan disimpan & disegerak ke Sheets." : "Tugasan disimpan (lokal)."));
@@ -620,11 +846,9 @@
     const item = { name, mykad, phone, email };
     if (editIdx !== "" && state.staff[Number(editIdx)]) {
       state.staff[Number(editIdx)] = item;
-      addLog("Admin", "Edit Staf", `${name} (${mykad})`);
     } else {
       const idx = state.staff.findIndex(s => cleanId(s.mykad) === mykad);
       if (idx >= 0) state.staff[idx] = item; else state.staff.push(item);
-      addLog("Admin", "Simpan Staf", `${name} (${mykad})`);
     }
     resetStaffForm(); save(); render(); toast("Data staf disimpan.");
   });
@@ -653,20 +877,25 @@
     const target = $("email-target").value;
     const to = target === "ALL" ? state.staff.map(s => s.email).filter(Boolean).join(",") : target;
     if (!to) return alert("Tiada e-mel staf ditemui.");
-    const body = state.tasks.map(t => `- [${t.status}] ${t.date} ${t.time || ""} | ${t.area} | ${t.service} | ${t.client} (${t.staff || "-"})`).join("\n");
+    const active = state.tasks.filter(t => t.status !== "Selesai");
+    const body = active.map(t => `- [${t.status}] ${t.date} ${t.time || ""} | ${t.area} | ${t.service} | ${t.client} (${t.staff || "-"})`).join("\n");
     window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent($("email-subject").value)}&body=${encodeURIComponent(body)}`;
   });
 
   $("btn-sync-sheets").addEventListener("click", () => syncToSheets(false));
+  $("btn-clear-archive-filter").addEventListener("click", () => { $("archive-search-name").value = ""; $("archive-search-date").value = ""; render(); });
 
   $("c2-check1").addEventListener("change", () => $("c2-confirm").disabled = !($("c2-check1").checked && $("c2-check2").checked));
   $("c2-check2").addEventListener("change", () => $("c2-confirm").disabled = !($("c2-check1").checked && $("c2-check2").checked));
   $("c2-cancel").addEventListener("click", () => { pendingConfirm = null; $("confirm2-modal").classList.remove("open"); });
   $("c2-confirm").addEventListener("click", () => { if ($("c2-check1").checked && $("c2-check2").checked && pendingConfirm) pendingConfirm(); pendingConfirm = null; $("confirm2-modal").classList.remove("open"); });
 
-  ["filter-date","filter-area","filter-status","filter-q"].forEach(id => $(id).addEventListener("input", render));
+  ["filter-date","filter-area","filter-status","filter-q","archive-search-name","archive-search-date"].forEach(id => $(id)?.addEventListener("input", render));
+
   $("task-date").value = today();
   render();
+  checkBellAlerts(true);
+  setInterval(() => checkBellAlerts(true), 30000);
 })();
 </script>
 </body>
